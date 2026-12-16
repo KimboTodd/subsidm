@@ -9,7 +9,6 @@ export interface CardType<
   version: number;
   description: string;
   schema: S;
-  // eslint-disable-next-line no-unused-vars -- The type-only argument documents the public title contract.
   title(data: z.infer<S>): string;
 }
 

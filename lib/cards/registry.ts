@@ -45,53 +45,49 @@ export function getCardType(kind: string): AnyCardType | undefined {
 }
 
 export function parseCard(raw: unknown): ParsedCard {
-  try {
-    if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
-      return { ok: false, reason: 'invalid', raw };
-    }
-
-    const candidate = raw as {
-      kind?: unknown;
-      version?: unknown;
-      data?: unknown;
-    };
-
-    if (typeof candidate.kind !== 'string') {
-      return { ok: false, reason: 'invalid', raw };
-    }
-
-    const cardType = getCardType(candidate.kind);
-
-    if (!cardType) {
-      return {
-        ok: false,
-        reason: 'unknown-kind',
-        kind: candidate.kind,
-        raw,
-      };
-    }
-
-    if (candidate.version !== cardType.version) {
-      return { ok: false, reason: 'invalid', raw };
-    }
-
-    const parsed = cardType.schema.safeParse(candidate.data);
-
-    if (!parsed.success) {
-      return { ok: false, reason: 'invalid', raw };
-    }
-
-    return {
-      ok: true,
-      card: {
-        kind: cardType.kind,
-        version: cardType.version,
-        data: parsed.data,
-      } as Card,
-    };
-  } catch {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
     return { ok: false, reason: 'invalid', raw };
   }
+
+  const candidate = raw as {
+    kind?: unknown;
+    version?: unknown;
+    data?: unknown;
+  };
+
+  if (typeof candidate.kind !== 'string') {
+    return { ok: false, reason: 'invalid', raw };
+  }
+
+  const cardType = getCardType(candidate.kind);
+
+  if (!cardType) {
+    return {
+      ok: false,
+      reason: 'unknown-kind',
+      kind: candidate.kind,
+      raw,
+    };
+  }
+
+  if (candidate.version !== cardType.version) {
+    return { ok: false, reason: 'invalid', raw };
+  }
+
+  const parsed = cardType.schema.safeParse(candidate.data);
+
+  if (!parsed.success) {
+    return { ok: false, reason: 'invalid', raw };
+  }
+
+  return {
+    ok: true,
+    card: {
+      kind: cardType.kind,
+      version: cardType.version,
+      data: parsed.data,
+    } as Card,
+  };
 }
 
 export function cardFromToolPart(

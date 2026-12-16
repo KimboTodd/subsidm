@@ -60,9 +60,7 @@ const characterSchema = z
       .string()
       .describe('Describe the character’s visible appearance.'),
     bio: z.string().describe('Summarize the character’s story.'),
-    abilities: abilityScoresSchema.describe(
-      'Set all six ability scores from 1 to 30.',
-    ),
+    abilities: abilityScoresSchema,
     skills: z
       .array(z.string().describe('Name a skill.'))
       .describe('List the character’s skills.'),

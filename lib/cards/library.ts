@@ -19,8 +19,6 @@ export type SavedCard = Card & {
 
 export interface CardLibrary {
   list(): Promise<SavedCard[]>;
-  // eslint-disable-next-line no-unused-vars -- These type-only arguments define the save contract.
   save(card: Card, source?: CardSource): Promise<SavedCard>; // Repeated source.toolCallId saves return the existing card.
-  // eslint-disable-next-line no-unused-vars -- This type-only argument defines the remove contract.
   remove(id: CardId): Promise<void>;
 }
