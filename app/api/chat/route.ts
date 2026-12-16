@@ -1,8 +1,15 @@
-import { convertToModelMessages, streamText, type UIMessage } from 'ai';
+import {
+  convertToModelMessages,
+  stepCountIs,
+  streamText,
+  type UIMessage,
+} from 'ai';
 
 import { auth } from '@/auth';
 import { chatProviderOptions, getChatModel } from '@/lib/ai/model';
 import { SYSTEM_PROMPT } from '@/lib/ai/prompts';
+import { hasAssistantContent } from '@/lib/ai/reply';
+import { cardTools } from '@/lib/cards/tools';
 import { type Chat } from '@/lib/Chat';
 import { store } from '@/lib/storage';
 import { nanoid } from '@/lib/utils';
@@ -27,19 +34,15 @@ export async function POST(req: Request) {
     providerOptions: chatProviderOptions,
     system: SYSTEM_PROMPT,
     messages: await convertToModelMessages(messages),
+    tools: cardTools(),
+    stopWhen: stepCountIs(2),
   });
 
   return result.toUIMessageStreamResponse({
     originalMessages: messages,
     async onFinish({ messages: completedMessages, isAborted }) {
       const lastMessage = completedMessages[completedMessages.length - 1];
-      const hasAssistantText =
-        lastMessage?.role === 'assistant' &&
-        lastMessage.parts.some(
-          part => part.type === 'text' && part.text.trim().length > 0,
-        );
-
-      if (isAborted || !hasAssistantText) {
+      if (isAborted || !lastMessage || !hasAssistantContent(lastMessage)) {
         return;
       }
 

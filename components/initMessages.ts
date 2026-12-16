@@ -14,4 +14,4 @@ export const exampleMessages = [
 ];
 
 export const initCharacterInput =
-  'Please create a D&D character and output in valid JSON format. Extra details to include are: ';
+  'Please create a D&D character. Extra details to include are: ';
