@@ -31,8 +31,8 @@ const eslintConfig = [
     },
     settings: {
       tailwindcss: {
-        callees: ['cn', 'cva'],
-        config: fileURLToPath(new URL('./tailwind.config.js', import.meta.url)),
+        functions: ['cn', 'cva'],
+        cssConfigPath: fileURLToPath(new URL('./app/globals.css', import.meta.url)),
       },
     },
   },
