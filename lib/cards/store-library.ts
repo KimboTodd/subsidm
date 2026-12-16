@@ -1,7 +1,7 @@
 import type { DocumentStore } from '@/lib/storage/types';
 
 import type { CardId, CardLibrary, CardSource, SavedCard } from './library';
-import { getCardType, type Card } from './registry';
+import { getCardType, parseCard, type Card } from './registry';
 
 const pendingSaves = new WeakMap<
   DocumentStore,
@@ -44,7 +44,23 @@ export function createStoreCardLibrary(
 
   async function list() {
     const cards = await store.listByUser<SavedCard>('card', userId);
-    return cards.sort((a, b) => b.createdAt - a.createdAt);
+    return cards
+      .flatMap(doc => {
+        const parsed = parseCard(doc);
+        if (!parsed.ok) {
+          return [];
+        }
+
+        return [
+          {
+            ...doc,
+            ...parsed.card,
+            title: String(doc.title),
+            id: String(doc.id) as CardId,
+          },
+        ];
+      })
+      .sort((a, b) => b.createdAt - a.createdAt);
   }
 
   async function persist(card: Card, source?: CardSource) {

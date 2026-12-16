@@ -2,6 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { listCards, removeCard, saveCard } from '../../app/actions/cardActions';
 import { createMemoryStore } from '../storage/memory';
+import type {
+  Collection,
+  DocumentStore,
+  StoredDocument,
+} from '../storage/types';
 import { createBrowserCardLibrary } from './browser-library';
 import { cardFixtures } from './fixtures';
 import { itemCard } from './kinds/item';
@@ -125,6 +130,33 @@ it('isolates users of the same store', async () => {
   expect(secondCard.id).not.toBe(firstCard.id);
   expect(await first.list()).toEqual([firstCard]);
   expect(await second.list()).toEqual([secondCard]);
+});
+
+it('re-parses stored account cards and normalizes their title', async () => {
+  const memory = createMemoryStore();
+  const userId = 'store-normalization';
+  const saved = await createStoreCardLibrary(memory, userId).save(item);
+  const wrappedStore: DocumentStore = {
+    ...memory,
+    async listByUser<T extends StoredDocument>(
+      collection: Collection,
+      requestedUserId: string,
+    ) {
+      if (collection === 'card' && requestedUserId === userId) {
+        return [
+          { ...saved, title: 404 },
+          { ...saved, id: 'unknown-kind', kind: 'removed-kind' },
+        ] as unknown as T[];
+      }
+
+      return memory.listByUser<T>(collection, requestedUserId);
+    },
+  };
+
+  const cards = await createStoreCardLibrary(wrappedStore, userId).list();
+
+  expect(cards).toHaveLength(1);
+  expect(cards[0]).toMatchObject({ ...saved, title: '404' });
 });
 
 describe('browser storage', () => {
