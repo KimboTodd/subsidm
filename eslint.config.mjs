@@ -15,6 +15,16 @@ const eslintConfig = [
     languageOptions: {
       parser: tsParser,
     },
+    rules: {
+      'no-unused-vars': 'off',
+      '@typescript-eslint/no-unused-vars': [
+        'warn',
+        {
+          args: 'after-used',
+          ignoreRestSiblings: false,
+        },
+      ],
+    },
   },
   {
     plugins: {
