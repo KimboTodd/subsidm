@@ -88,7 +88,7 @@ export function SavedCards() {
           }
         }}
       >
-        <DialogContent>
+        <DialogContent className="max-h-[85vh] overflow-y-auto">
           {selectedCard && (
             <>
               <DialogTitle className="sr-only">
