@@ -1,4 +1,5 @@
 import type { UIMessage } from 'ai';
+import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
 
@@ -13,7 +14,7 @@ vi.mock('./chat-message-actions', () => ({
   ChatMessageActions: () => null,
 }));
 vi.mock('./cards/card-view', () => ({
-  CardView: ({ actions }: { actions: React.ReactNode }) => <div>{actions}</div>,
+  CardView: ({ actions }: { actions: ReactNode }) => <div>{actions}</div>,
 }));
 vi.mock('./ui/icons', () => ({
   IconOpenAI: () => null,

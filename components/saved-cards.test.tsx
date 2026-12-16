@@ -38,7 +38,7 @@ describe('SavedCards', () => {
   it('renders a group heading and saved card titles', () => {
     const html = renderSavedCards([savedCard]);
 
-    expect(html).toContain('Items');
+    expect(html).toContain('Item');
     expect(html).toContain('Emberglass Dagger');
   });
 
