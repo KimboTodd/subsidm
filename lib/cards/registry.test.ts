@@ -1,0 +1,113 @@
+import type { UIMessage } from 'ai';
+import { describe, expect, it } from 'vitest';
+
+import { cardFixtures } from './fixtures';
+import { characterCard } from './kinds/character';
+import { itemCard } from './kinds/item';
+import { locationCard } from './kinds/location';
+import { namesCard } from './kinds/names';
+import { npcCard } from './kinds/npc';
+import { cardFromToolPart, cardTypes, parseCard } from './registry';
+
+describe('card registry', () => {
+  it('round-trips every fixture', () => {
+    for (const cardType of cardTypes) {
+      expect(
+        parseCard({
+          kind: cardType.kind,
+          version: cardType.version,
+          data: cardFixtures[cardType.kind],
+        }),
+      ).toEqual({
+        ok: true,
+        card: {
+          kind: cardType.kind,
+          version: cardType.version,
+          data: cardFixtures[cardType.kind],
+        },
+      });
+    }
+  });
+
+  it('rejects an unknown kind', () => {
+    expect(parseCard({ kind: 'unknown', version: 1, data: {} })).toMatchObject({
+      ok: false,
+      reason: 'unknown-kind',
+      kind: 'unknown',
+    });
+  });
+
+  it('rejects invalid character data', () => {
+    expect(
+      parseCard({
+        kind: 'character',
+        version: 1,
+        data: { ...cardFixtures.character, level: 0 },
+      }),
+    ).toMatchObject({ ok: false, reason: 'invalid' });
+  });
+
+  it.each([null, 'not a card'])('does not throw for %s input', raw => {
+    expect(() => parseCard(raw)).not.toThrow();
+    expect(parseCard(raw)).toMatchObject({ ok: false, reason: 'invalid' });
+  });
+
+  it('parses an available item tool output', () => {
+    const part = {
+      type: 'tool-create_item',
+      toolCallId: 'call-1',
+      state: 'output-available',
+      input: cardFixtures.item,
+      output: {
+        kind: 'item',
+        version: 1,
+        data: cardFixtures.item,
+      },
+    } satisfies UIMessage['parts'][number];
+
+    expect(cardFromToolPart(part)).toMatchObject({
+      ok: true,
+      card: { kind: 'item', data: cardFixtures.item },
+    });
+  });
+
+  it('ignores a streaming item tool part', () => {
+    const part = {
+      type: 'tool-create_item',
+      toolCallId: 'call-1',
+      state: 'input-streaming',
+      input: {},
+    } satisfies UIMessage['parts'][number];
+
+    expect(cardFromToolPart(part)).toBeNull();
+  });
+
+  it('ignores a text part', () => {
+    const part = {
+      type: 'text',
+      text: 'A reply.',
+    } satisfies UIMessage['parts'][number];
+
+    expect(cardFromToolPart(part)).toBeNull();
+  });
+
+  it('ignores a non-card tool part', () => {
+    const part = {
+      type: 'tool-lookup_rule',
+      toolCallId: 'call-2',
+      state: 'output-available',
+      input: {},
+      output: {},
+    } satisfies UIMessage['parts'][number];
+
+    expect(cardFromToolPart(part)).toBeNull();
+  });
+
+  it('provides a non-empty title for every kind', () => {
+    expect(characterCard.title(cardFixtures.character).trim()).not.toBe('');
+    expect(npcCard.title(cardFixtures.npc).trim()).not.toBe('');
+    expect(namesCard.title(cardFixtures.names).trim()).not.toBe('');
+    expect(locationCard.title(cardFixtures.location).trim()).not.toBe('');
+    expect(itemCard.title(cardFixtures.item).trim()).not.toBe('');
+  });
+});
