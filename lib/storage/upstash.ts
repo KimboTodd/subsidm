@@ -78,6 +78,10 @@ export function createUpstashStore(): DocumentStore {
       const keys = await redis.zrange<string[]>(indexKey, 0, -1, {
         rev: true,
       });
+      if (keys.length === 0) {
+        return [];
+      }
+
       const pipeline = redis.pipeline();
 
       for (const key of keys) {
@@ -114,6 +118,10 @@ export function createUpstashStore(): DocumentStore {
     async removeAllByUser(collection: Collection, userId: string) {
       const indexKey = userIndexKey(collection, userId);
       const keys = await redis.zrange<string[]>(indexKey, 0, -1);
+      if (keys.length === 0) {
+        return;
+      }
+
       const pipeline = redis.pipeline();
 
       for (const key of keys) {
