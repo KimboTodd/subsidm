@@ -29,7 +29,18 @@ export async function POST(req: Request) {
 
   return result.toUIMessageStreamResponse({
     originalMessages: messages,
-    async onFinish({ messages: completedMessages }) {
+    async onFinish({ messages: completedMessages, isAborted }) {
+      const lastMessage = completedMessages[completedMessages.length - 1]
+      const hasAssistantText =
+        lastMessage?.role === 'assistant' &&
+        lastMessage.parts.some(
+          part => part.type === 'text' && part.text.trim().length > 0
+        )
+
+      if (isAborted || !hasAssistantText) {
+        return
+      }
+
       const userId = session?.user.id
       if (userId) {
         const createdAt = Date.now()
