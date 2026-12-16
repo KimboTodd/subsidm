@@ -112,7 +112,7 @@ export function Chat({
       <div className={cn('pt-4 pb-50 md:pt-10', className)}>
         {messages.length > 0 ? (
           <>
-            <ChatList messages={messages} />
+            <ChatList messages={messages} chatId={chatId} />
             <ChatScrollAnchor trackVisibility={isGenerating} />
           </>
         ) : (
