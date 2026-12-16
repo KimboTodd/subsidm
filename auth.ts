@@ -15,6 +15,7 @@ export const {
 } = NextAuth({
   providers: [GitHub],
   secret: process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET,
+  trustHost: process.env.NEXTAUTH_URL ? true : undefined,
   session: {
     strategy: 'jwt',
   },
