@@ -1,4 +1,4 @@
-export type Collection = 'chat' | 'character';
+export type Collection = 'chat' | 'character' | 'card';
 
 export interface StoredDocument {
   id: string;
