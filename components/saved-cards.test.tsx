@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { ReactNode } from 'react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { cardFixtures } from '../lib/cards/fixtures';
 import type { CardId, SavedCard } from '../lib/cards/library';
@@ -29,8 +29,9 @@ vi.mock('@/components/ui/icons', () => ({
   IconTrash: () => null,
 }));
 vi.mock('@/lib/cards/registry', () => import('../lib/cards/registry'));
-vi.mock('@/lib/cards/use-card-library', () =>
-  import('../lib/cards/use-card-library'),
+vi.mock(
+  '@/lib/cards/use-card-library',
+  () => import('../lib/cards/use-card-library'),
 );
 vi.mock('@/lib/utils', () => import('../lib/utils'));
 

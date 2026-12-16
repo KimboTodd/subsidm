@@ -14,8 +14,9 @@ vi.mock('@/app/actions/cardActions', () => ({
   saveCard: vi.fn(),
 }));
 vi.mock('@/components/ui/button', () => import('../ui/button'));
-vi.mock('@/lib/cards/use-card-library', () =>
-  import('../../lib/cards/use-card-library'),
+vi.mock(
+  '@/lib/cards/use-card-library',
+  () => import('../../lib/cards/use-card-library'),
 );
 vi.mock('@/lib/utils', () => import('../../lib/utils'));
 

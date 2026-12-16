@@ -13,19 +13,22 @@ vi.mock('@/app/actions/cardActions', () => ({
   removeCard: vi.fn(),
   saveCard: vi.fn(),
 }));
-vi.mock('@/components/cards/save-card-button', () =>
-  import('./cards/save-card-button'),
+vi.mock(
+  '@/components/cards/save-card-button',
+  () => import('./cards/save-card-button'),
 );
 vi.mock('@/components/chat-message', () => import('./chat-message'));
 vi.mock('@/components/ui/button', () => import('./ui/button'));
 vi.mock('@/components/ui/separator', () => ({
   Separator: () => null,
 }));
-vi.mock('@/lib/cards/use-card-library', () =>
-  import('../lib/cards/use-card-library'),
+vi.mock(
+  '@/lib/cards/use-card-library',
+  () => import('../lib/cards/use-card-library'),
 );
-vi.mock('@/lib/hooks/use-copy-to-clipboard', () =>
-  import('../lib/hooks/use-copy-to-clipboard'),
+vi.mock(
+  '@/lib/hooks/use-copy-to-clipboard',
+  () => import('../lib/hooks/use-copy-to-clipboard'),
 );
 vi.mock('@/lib/utils', () => import('../lib/utils'));
 
@@ -38,6 +41,9 @@ vi.mock('./cards/card-view', () => ({
 vi.mock('./ui/icons', () => ({
   IconOpenAI: () => null,
   IconUser: () => null,
+}));
+vi.mock('./ui/codeblock', () => ({
+  CodeBlock: () => null,
 }));
 
 import { ChatList } from './chat-list';
