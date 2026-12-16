@@ -3,48 +3,47 @@ import GitHub from 'next-auth/providers/github';
 
 declare module 'next-auth' {
   interface Session {
-    user: {
-      /** The user's id. */
-      id: string;
-      picture: string;
-    } & DefaultSession['user'];
+    user: { id: string } & DefaultSession['user'];
   }
 }
 
 export const {
-  handlers: { GET, POST },
+  handlers,
   auth,
-  CSRF_experimental,
+  signIn,
+  signOut,
 } = NextAuth({
   providers: [GitHub],
+  secret: process.env.AUTH_SECRET ?? process.env.NEXTAUTH_SECRET,
   session: {
     strategy: 'jwt',
   },
   callbacks: {
-    jwt: async ({ token, profile }) => {
-      // console.log('jwt', { token, profile });
+    jwt({ token, profile }) {
+      const jwt = token as typeof token & {
+        id?: string;
+        image?: string | null;
+      };
+      if (profile?.id) {
+        jwt.id = String(profile.id);
+      }
       if (profile) {
-        token.id = profile.id;
-        token.image = profile.picture;
+        jwt.image = (profile.avatar_url ?? profile.picture) as
+          | string
+          | null
+          | undefined;
       }
       return token;
     },
-    // Session or sign in should allow us to add properties to the session object.
-    // when updating to a stable version of auth, try this again.
-    // async session({ session, token }) {
-    //   console.log('session', { session, token });
-    //   // Send properties to the client, like an access_token and user id from a provider.
-    //   session.user.image = token.picture;
-    //   return session;
-    // },
-    // // @TODO
-    // // authorized({ request, auth }) {
-    // //   return !!auth?.user
-    // // }
-    // async signIn({ user, account, profile, email, credentials }) {
-    //   console.log('signIn', { user, account, profile, email, credentials });
-    //   return true;
-    // },
+    session({ session, token }) {
+      const jwt = token as typeof token & {
+        id?: string;
+        image?: string | null;
+      };
+      session.user.id = String(jwt.id ?? token.sub);
+      session.user.image = jwt.image;
+      return session;
+    },
   },
   pages: {
     signIn: '/sign-in',

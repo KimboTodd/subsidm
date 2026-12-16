@@ -1,4 +1,4 @@
-import { Message } from 'ai/react/dist';
+import { type Message } from 'ai';
 
 export const exampleMessages = [
   {
