@@ -22,14 +22,15 @@ export function SaveCardButton({
     return null;
   }
 
-  const saved = library.cards.some(
+  const { cards, save } = library;
+  const saved = cards.some(
     savedCard => savedCard.source?.toolCallId === source.toolCallId,
   );
 
   async function handleSave() {
     setPending(true);
     try {
-      await library.save(card, source);
+      await save(card, source);
     } catch {
       toast.error('Could not save the card.');
     } finally {

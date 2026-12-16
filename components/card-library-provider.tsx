@@ -2,7 +2,10 @@
 
 import type { ReactNode } from 'react';
 
-import { CardLibraryContext, useCardLibrary } from '@/lib/cards/use-card-library';
+import {
+  CardLibraryContext,
+  useCardLibrary,
+} from '@/lib/cards/use-card-library';
 
 export function CardLibraryProvider({
   signedIn,

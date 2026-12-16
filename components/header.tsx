@@ -19,7 +19,7 @@ export async function Header() {
     <header className="sticky top-0 z-50 flex h-16 w-full shrink-0 items-center justify-between border-b bg-linear-to-b from-background/10 via-background/50 to-background/80 px-4 backdrop-blur-xl">
       <div className="flex items-center">
         <Sidebar>
-          <div className="shrink-0 max-h-[45%] overflow-auto">
+          <div className="max-h-[45%] shrink-0 overflow-auto">
             <SavedCards />
           </div>
           {session?.user && (

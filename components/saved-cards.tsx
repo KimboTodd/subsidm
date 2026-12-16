@@ -9,11 +9,7 @@ import { IconTrash } from '@/components/ui/icons';
 import type { SavedCard } from '@/lib/cards/library';
 import { cardTypes } from '@/lib/cards/registry';
 import { CardLibraryContext } from '@/lib/cards/use-card-library';
-import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 
 export function SavedCards() {
   const library = useContext(CardLibraryContext);

@@ -13,15 +13,13 @@ interface ProvidersProps extends ThemeProviderProps {
   signedIn: boolean;
 }
 
-export function Providers({
-  children,
-  signedIn,
-  ...props
-}: ProvidersProps) {
+export function Providers({ children, signedIn, ...props }: ProvidersProps) {
   return (
     <NextThemesProvider {...props}>
       <TooltipProvider>
-        <CardLibraryProvider signedIn={signedIn}>{children}</CardLibraryProvider>
+        <CardLibraryProvider signedIn={signedIn}>
+          {children}
+        </CardLibraryProvider>
       </TooltipProvider>
     </NextThemesProvider>
   );
