@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import eslintConfigPrettier from 'eslint-config-prettier';
 import nextCoreWebVitals from 'eslint-config-next/core-web-vitals';
 import tailwindcss from 'eslint-plugin-tailwindcss';
@@ -31,7 +32,7 @@ const eslintConfig = [
     settings: {
       tailwindcss: {
         callees: ['cn', 'cva'],
-        config: 'tailwind.config.js',
+        config: fileURLToPath(new URL('./tailwind.config.js', import.meta.url)),
       },
     },
   },
