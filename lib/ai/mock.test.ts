@@ -51,7 +51,7 @@ describe('mock chat model', () => {
 
   it('matches the rule preset when followed by a topic', async () => {
     const reply = await streamMockReply(
-      `${exampleMessages[1].message}grappling`
+      `${exampleMessages[1].message}grappling`,
     );
 
     expect(reply).toContain('## Grappling');

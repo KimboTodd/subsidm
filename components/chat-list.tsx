@@ -1,17 +1,17 @@
-import { type UIMessage } from 'ai'
+import { type UIMessage } from 'ai';
 
-import { Separator } from '@/components/ui/separator'
-import { ChatMessage } from '@/components/chat-message'
+import { Separator } from '@/components/ui/separator';
+import { ChatMessage } from '@/components/chat-message';
 
 export interface ChatList {
-  messages: UIMessage[]
+  messages: UIMessage[];
 }
 
 export function ChatList({ messages }: ChatList) {
   if (!messages.length) {
-    return null
+    return null;
   }
-  console.log('messages:', messages)
+  console.log('messages:', messages);
   return (
     <div className="relative mx-auto max-w-2xl px-4">
       {messages.map((message, index) => (
@@ -23,5 +23,5 @@ export function ChatList({ messages }: ChatList) {
         </div>
       ))}
     </div>
-  )
+  );
 }

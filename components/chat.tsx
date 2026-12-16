@@ -47,7 +47,7 @@ const saveCharacter = async (message?: UIMessage) => {
   try {
     const characterString = content.substring(
       content.indexOf('{'),
-      content.lastIndexOf('}') + 1
+      content.lastIndexOf('}') + 1,
     );
     characterJson = JSON.parse(characterString);
 
@@ -85,11 +85,11 @@ export function Chat({
   const [chatId] = useState(() => id ?? nanoid());
   const [previewToken, setPreviewToken] = useLocalStorage<string | null>(
     'ai-token',
-    null
+    null,
   );
   const [previewTokenDialog, setPreviewTokenDialog] = useState(IS_PREVIEW);
   const [previewTokenInput, setPreviewTokenInput] = useState(
-    previewToken ?? ''
+    previewToken ?? '',
   );
   const [input, setInput] = useState(initialInput ?? '');
   const transport = useMemo(
@@ -98,7 +98,7 @@ export function Chat({
         api: '/api/chat',
         body: { id: chatId, previewToken },
       }),
-    [chatId, previewToken]
+    [chatId, previewToken],
   );
   const { messages, sendMessage, regenerate, stop, status } = useChat({
     id: chatId,

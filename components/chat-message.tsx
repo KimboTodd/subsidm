@@ -1,21 +1,21 @@
-import { type UIMessage } from 'ai'
-import remarkGfm from 'remark-gfm'
-import remarkMath from 'remark-math'
+import { type UIMessage } from 'ai';
+import remarkGfm from 'remark-gfm';
+import remarkMath from 'remark-math';
 
-import { cn } from '@/lib/utils'
-import { CodeBlock } from '@/components/ui/codeblock'
-import { MemoizedReactMarkdown } from '@/components/markdown'
-import { IconOpenAI, IconUser } from '@/components/ui/icons'
-import { ChatMessageActions } from '@/components/chat-message-actions'
+import { cn } from '@/lib/utils';
+import { CodeBlock } from '@/components/ui/codeblock';
+import { MemoizedReactMarkdown } from '@/components/markdown';
+import { IconOpenAI, IconUser } from '@/components/ui/icons';
+import { ChatMessageActions } from '@/components/chat-message-actions';
 
 export interface ChatMessageProps {
-  message: UIMessage
+  message: UIMessage;
 }
 
 export function ChatMessage({ message, ...props }: ChatMessageProps) {
   const content = message.parts
     .flatMap(part => (part.type === 'text' ? [part.text] : []))
-    .join('')
+    .join('');
 
   return (
     <div
@@ -27,7 +27,7 @@ export function ChatMessage({ message, ...props }: ChatMessageProps) {
           'flex h-8 w-8 shrink-0 select-none items-center justify-center rounded-md border shadow-sm',
           message.role === 'user'
             ? 'bg-background'
-            : 'bg-primary text-primary-foreground'
+            : 'bg-primary text-primary-foreground',
         )}
       >
         {message.role === 'user' ? <IconUser /> : <IconOpenAI />}
@@ -38,25 +38,25 @@ export function ChatMessage({ message, ...props }: ChatMessageProps) {
           remarkPlugins={[remarkGfm, remarkMath]}
           components={{
             p({ children }) {
-              return <p className="mb-2 last:mb-0">{children}</p>
+              return <p className="mb-2 last:mb-0">{children}</p>;
             },
             code({ className, children, ...props }) {
-              const text = String(children)
+              const text = String(children);
               if (text.startsWith('▍')) {
                 return (
                   <span className="mt-1 animate-pulse cursor-default">▍</span>
-                )
+                );
               }
 
-              const content = text.replace('`▍`', '▍')
-              const match = /language-(\w+)/.exec(className || '')
+              const content = text.replace('`▍`', '▍');
+              const match = /language-(\w+)/.exec(className || '');
 
               if (!match && !content.includes('\n')) {
                 return (
                   <code className={className} {...props}>
                     {content}
                   </code>
-                )
+                );
               }
 
               return (
@@ -66,8 +66,8 @@ export function ChatMessage({ message, ...props }: ChatMessageProps) {
                   value={content.replace(/\n$/, '')}
                   {...props}
                 />
-              )
-            }
+              );
+            },
           }}
         >
           {content}
@@ -75,5 +75,5 @@ export function ChatMessage({ message, ...props }: ChatMessageProps) {
         <ChatMessageActions message={message} />
       </div>
     </div>
-  )
+  );
 }

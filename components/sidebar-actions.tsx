@@ -131,7 +131,7 @@ export function SidebarActions({
                 href={chat.sharePath}
                 className={cn(
                   badgeVariants({ variant: 'secondary' }),
-                  'mr-auto'
+                  'mr-auto',
                 )}
                 target="_blank"
               >

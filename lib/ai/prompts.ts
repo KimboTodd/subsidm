@@ -61,4 +61,4 @@ Only when you are asked to create a character, reply with a single JSON object a
 
 The example only shows the format. Invent a new character that fits the request rather than reusing this one, and change the abilities, proficiencies, spells and equipment to suit the character's race and class. Leave "Spells" as an empty object for a character who casts no spells.
 
-For every other request, reply in Markdown.`
+For every other request, reply in Markdown.`;

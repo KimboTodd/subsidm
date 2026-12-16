@@ -1,52 +1,52 @@
-import { convertToModelMessages, streamText, type UIMessage } from 'ai'
+import { convertToModelMessages, streamText, type UIMessage } from 'ai';
 
-import { auth } from '@/auth'
-import { chatProviderOptions, getChatModel } from '@/lib/ai/model'
-import { SYSTEM_PROMPT } from '@/lib/ai/prompts'
-import { type Chat } from '@/lib/Chat'
-import { store } from '@/lib/storage'
-import { nanoid } from '@/lib/utils'
+import { auth } from '@/auth';
+import { chatProviderOptions, getChatModel } from '@/lib/ai/model';
+import { SYSTEM_PROMPT } from '@/lib/ai/prompts';
+import { type Chat } from '@/lib/Chat';
+import { store } from '@/lib/storage';
+import { nanoid } from '@/lib/utils';
 
 export async function POST(req: Request) {
-  const json = await req.json()
-  const { previewToken } = json
+  const json = await req.json();
+  const { previewToken } = json;
   const messages = (json.messages as UIMessage[]).filter(
-    message => message.role !== 'system'
-  )
-  const id = typeof json.id === 'string' ? json.id : nanoid()
-  const session = await auth()
+    message => message.role !== 'system',
+  );
+  const id = typeof json.id === 'string' ? json.id : nanoid();
+  const session = await auth();
   const title =
     messages
       .find(message => message.role === 'user')
       ?.parts.flatMap(part => (part.type === 'text' ? [part.text] : []))
       .join('')
-      .slice(0, 100) ?? ''
+      .slice(0, 100) ?? '';
 
   const result = streamText({
     model: getChatModel({ openaiApiKey: previewToken }),
     providerOptions: chatProviderOptions,
     system: SYSTEM_PROMPT,
     messages: await convertToModelMessages(messages),
-  })
+  });
 
   return result.toUIMessageStreamResponse({
     originalMessages: messages,
     async onFinish({ messages: completedMessages, isAborted }) {
-      const lastMessage = completedMessages[completedMessages.length - 1]
+      const lastMessage = completedMessages[completedMessages.length - 1];
       const hasAssistantText =
         lastMessage?.role === 'assistant' &&
         lastMessage.parts.some(
-          part => part.type === 'text' && part.text.trim().length > 0
-        )
+          part => part.type === 'text' && part.text.trim().length > 0,
+        );
 
       if (isAborted || !hasAssistantText) {
-        return
+        return;
       }
 
-      const userId = session?.user.id
+      const userId = session?.user.id;
       if (userId) {
-        const createdAt = Date.now()
-        const path = `/chat/${id}`
+        const createdAt = Date.now();
+        const path = `/chat/${id}`;
         const payload = {
           id,
           title,
@@ -54,15 +54,15 @@ export async function POST(req: Request) {
           createdAt,
           path,
           messages: completedMessages,
-        }
-        const existing = await store.get<Chat>('chat', id)
+        };
+        const existing = await store.get<Chat>('chat', id);
 
         if (existing && existing.userId !== userId) {
-          return
+          return;
         }
 
-        await store.put('chat', payload)
+        await store.put('chat', payload);
       }
-    }
-  })
+    },
+  });
 }

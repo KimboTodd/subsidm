@@ -7,10 +7,7 @@ export default function IndexPage() {
 
   return (
     <>
-      <Chat
-        id={id}
-        initialInput={initCharacterInput}
-      />
+      <Chat id={id} initialInput={initCharacterInput} />
       {/* <Chat id={id} /> */}
     </>
   );

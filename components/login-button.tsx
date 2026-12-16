@@ -1,15 +1,15 @@
-'use client'
+'use client';
 
-import * as React from 'react'
-import { signIn } from 'next-auth/react'
+import * as React from 'react';
+import { signIn } from 'next-auth/react';
 
-import { cn } from '@/lib/utils'
-import { Button, type ButtonProps } from '@/components/ui/button'
-import { IconGitHub, IconSpinner } from '@/components/ui/icons'
+import { cn } from '@/lib/utils';
+import { Button, type ButtonProps } from '@/components/ui/button';
+import { IconGitHub, IconSpinner } from '@/components/ui/icons';
 
 interface LoginButtonProps extends ButtonProps {
-  showGithubIcon?: boolean
-  text?: string
+  showGithubIcon?: boolean;
+  text?: string;
 }
 
 export function LoginButton({
@@ -18,13 +18,13 @@ export function LoginButton({
   className,
   ...props
 }: LoginButtonProps) {
-  const [isLoading, setIsLoading] = React.useState(false)
+  const [isLoading, setIsLoading] = React.useState(false);
   return (
     <Button
       variant="outline"
       onClick={() => {
-        setIsLoading(true)
-        signIn('github', { callbackUrl: `/` })
+        setIsLoading(true);
+        signIn('github', { callbackUrl: `/` });
       }}
       disabled={isLoading}
       className={cn(className)}
@@ -37,5 +37,5 @@ export function LoginButton({
       ) : null}
       {text}
     </Button>
-  )
+  );
 }

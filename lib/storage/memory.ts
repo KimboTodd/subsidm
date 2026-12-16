@@ -1,4 +1,8 @@
-import { type Collection, type DocumentStore, type StoredDocument } from './types';
+import {
+  type Collection,
+  type DocumentStore,
+  type StoredDocument,
+} from './types';
 
 interface MemoryEntry {
   document: StoredDocument;
@@ -48,7 +52,7 @@ export function createMemoryStore(): DocumentStore {
     async update<T extends StoredDocument>(
       collection: Collection,
       id: string,
-      patch: Partial<T>
+      patch: Partial<T>,
     ) {
       const key = documentKey(collection, id);
       const entry = state.documents.get(key);
@@ -66,17 +70,17 @@ export function createMemoryStore(): DocumentStore {
 
     async listByUser<T extends StoredDocument>(
       collection: Collection,
-      userId: string
+      userId: string,
     ) {
       return [...state.documents.entries()]
         .filter(
           ([key, entry]) =>
             key.startsWith(`${collection}:`) &&
-            entry.document.userId === userId
+            entry.document.userId === userId,
         )
         .sort(
           ([, left], [, right]) =>
-            right.score - left.score || right.sequence - left.sequence
+            right.score - left.score || right.sequence - left.sequence,
         )
         .map(([, entry]) => clone(entry.document) as T);
     },
