@@ -24,7 +24,7 @@ export function ChatMessage({ message, ...props }: ChatMessageProps) {
     >
       <div
         className={cn(
-          'flex h-8 w-8 shrink-0 items-center justify-center rounded-md border shadow-sm select-none',
+          'flex size-8 shrink-0 items-center justify-center rounded-md border shadow-sm select-none',
           message.role === 'user'
             ? 'bg-background'
             : 'bg-primary text-primary-foreground',

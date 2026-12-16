@@ -26,7 +26,7 @@ export function SidebarItem({ chat, children }: SidebarItemProps) {
 
   return (
     <div className="relative">
-      <div className="absolute top-1 left-2 flex h-6 w-6 items-center justify-center">
+      <div className="absolute top-1 left-2 flex size-6 items-center justify-center">
         {chat.sharePath ? (
           <Tooltip delayDuration={1000}>
             <TooltipTrigger

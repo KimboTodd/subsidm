@@ -109,7 +109,7 @@ export function Chat({
 
   return (
     <>
-      <div className={cn('pt-4 pb-[200px] md:pt-10', className)}>
+      <div className={cn('pt-4 pb-50 md:pt-10', className)}>
         {messages.length > 0 ? (
           <>
             <ChatList messages={messages} />
