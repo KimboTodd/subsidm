@@ -55,15 +55,15 @@ const characterReply = JSON.stringify(
 function replyForPrompt(input: string) {
   const normalizedInput = input.toLowerCase();
 
-  if (normalizedInput.includes('broken')) {
+  if (/\bbroken\b/.test(normalizedInput)) {
     return '{"Name":"Mock Brindle","Race":"Half-Elf"';
   }
 
-  if (normalizedInput.includes('character')) {
+  if (/\bcharacter\b/.test(normalizedInput)) {
     return characterReply;
   }
 
-  if (normalizedInput.includes('rule')) {
+  if (/\brules?\b/.test(normalizedInput)) {
     return [
       '## Grappling',
       '',

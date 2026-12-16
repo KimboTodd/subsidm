@@ -1,6 +1,7 @@
 import { streamText } from 'ai';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { exampleMessages } from '../../components/initMessages';
 import { chatProviderOptions, getChatModel } from './model';
 
 async function streamMockReply(prompt: string) {
@@ -39,5 +40,20 @@ describe('mock chat model', () => {
 
     expect(reply).toContain('## Grappling');
     expect(reply).toMatch(/^- /m);
+  });
+
+  it('streams a place description for the place preset', async () => {
+    const reply = await streamMockReply(exampleMessages[2].message);
+
+    expect(reply).toContain('```text');
+    expect(() => JSON.parse(reply)).toThrow();
+  });
+
+  it('matches the rule preset when followed by a topic', async () => {
+    const reply = await streamMockReply(
+      `${exampleMessages[1].message}grappling`
+    );
+
+    expect(reply).toContain('## Grappling');
   });
 });
