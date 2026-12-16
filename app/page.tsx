@@ -1,9 +1,6 @@
 import { nanoid } from '@/lib/utils';
 import { Chat } from '@/components/chat';
-import {
-  initCharacterInput,
-  initCharacterMessagesJSON,
-} from '@/components/initMessages';
+import { initCharacterInput } from '@/components/initMessages';
 
 export default function IndexPage() {
   const id = nanoid();
@@ -13,7 +10,6 @@ export default function IndexPage() {
       <Chat
         id={id}
         initialInput={initCharacterInput}
-        initialMessages={initCharacterMessagesJSON}
       />
       {/* <Chat id={id} /> */}
     </>
