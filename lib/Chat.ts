@@ -1,4 +1,4 @@
-import { type Message } from 'ai';
+import { type UIMessage } from 'ai';
 
 export interface Chat extends Record<string, any> {
   id: string;
@@ -6,6 +6,6 @@ export interface Chat extends Record<string, any> {
   createdAt: Date;
   userId: string;
   path: string;
-  messages: Message[];
+  messages: UIMessage[];
   sharePath?: string;
 }

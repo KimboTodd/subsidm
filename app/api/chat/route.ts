@@ -1,43 +1,50 @@
-import { kv } from '@vercel/kv'
-import { OpenAIStream, StreamingTextResponse } from 'ai'
-import { Configuration, OpenAIApi } from 'openai-edge'
+import { convertToModelMessages, streamText, type UIMessage } from 'ai'
 
 import { auth } from '@/auth'
+import { chatProviderOptions, getChatModel } from '@/lib/ai/model'
+import { SYSTEM_PROMPT } from '@/lib/ai/prompts'
+import { type Chat } from '@/lib/Chat'
+import { store } from '@/lib/storage'
 import { nanoid } from '@/lib/utils'
-
-export const runtime = 'edge'
 
 export async function POST(req: Request) {
   const json = await req.json()
-  const { messages, previewToken } = json
+  const { previewToken } = json
+  const messages = (json.messages as UIMessage[]).filter(
+    message => message.role !== 'system'
+  )
+  const id = typeof json.id === 'string' ? json.id : nanoid()
   const session = await auth()
+  const title =
+    messages
+      .find(message => message.role === 'user')
+      ?.parts.flatMap(part => (part.type === 'text' ? [part.text] : []))
+      .join('')
+      .slice(0, 100) ?? ''
 
-  // TODO: decide if people can play with the chat without logging in
-  // if (process.env.VERCEL_ENV !== 'preview') {
-  //   if (session == null) {
-  //     return new Response('Unauthorized', { status: 401 })
-  //   }
-  // }
-
-  const configuration = new Configuration({
-    apiKey: previewToken || process.env.OPENAI_API_KEY
+  const result = streamText({
+    model: getChatModel({ openaiApiKey: previewToken }),
+    providerOptions: chatProviderOptions,
+    system: SYSTEM_PROMPT,
+    messages: await convertToModelMessages(messages),
   })
 
-  const openai = new OpenAIApi(configuration)
+  return result.toUIMessageStreamResponse({
+    originalMessages: messages,
+    async onFinish({ messages: completedMessages, isAborted }) {
+      const lastMessage = completedMessages[completedMessages.length - 1]
+      const hasAssistantText =
+        lastMessage?.role === 'assistant' &&
+        lastMessage.parts.some(
+          part => part.type === 'text' && part.text.trim().length > 0
+        )
 
-  const res = await openai.createChatCompletion({
-    model: 'gpt-3.5-turbo',
-    messages,
-    temperature: 0.7,
-    stream: true
-  })
+      if (isAborted || !hasAssistantText) {
+        return
+      }
 
-  const stream = OpenAIStream(res, {
-    async onCompletion(completion) {
-      const title = json.messages[0].content.substring(0, 100)
       const userId = session?.user.id
       if (userId) {
-        const id = json.id ?? nanoid()
         const createdAt = Date.now()
         const path = `/chat/${id}`
         const payload = {
@@ -46,22 +53,16 @@ export async function POST(req: Request) {
           userId,
           createdAt,
           path,
-          messages: [
-            ...messages,
-            {
-              content: completion,
-              role: 'assistant'
-            }
-          ]
+          messages: completedMessages,
         }
-        await kv.hmset(`chat:${id}`, payload)
-        await kv.zadd(`user:chat:${userId}`, {
-          score: createdAt,
-          member: `chat:${id}`
-        })
+        const existing = await store.get<Chat>('chat', id)
+
+        if (existing && existing.userId !== userId) {
+          return
+        }
+
+        await store.put('chat', payload)
       }
     }
   })
-
-  return new StreamingTextResponse(stream)
 }

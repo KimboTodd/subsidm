@@ -10,6 +10,7 @@ export const useLocalStorage = <T>(
     // Retrieve from localStorage
     const item = window.localStorage.getItem(key)
     if (item) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Read after mount to avoid a localStorage hydration mismatch.
       setStoredValue(JSON.parse(item))
     }
   }, [key])

@@ -1,4 +1,4 @@
-import { Message } from 'ai'
+import { type UIMessage } from 'ai'
 import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
 
@@ -9,10 +9,14 @@ import { IconOpenAI, IconUser } from '@/components/ui/icons'
 import { ChatMessageActions } from '@/components/chat-message-actions'
 
 export interface ChatMessageProps {
-  message: Message
+  message: UIMessage
 }
 
 export function ChatMessage({ message, ...props }: ChatMessageProps) {
+  const content = message.parts
+    .flatMap(part => (part.type === 'text' ? [part.text] : []))
+    .join('')
+
   return (
     <div
       className={cn('group relative mb-4 flex items-start md:-ml-12')}
@@ -36,23 +40,21 @@ export function ChatMessage({ message, ...props }: ChatMessageProps) {
             p({ children }) {
               return <p className="mb-2 last:mb-0">{children}</p>
             },
-            code({ node, inline, className, children, ...props }) {
-              if (children.length) {
-                if (children[0] == '▍') {
-                  return (
-                    <span className="mt-1 animate-pulse cursor-default">▍</span>
-                  )
-                }
-
-                children[0] = (children[0] as string).replace('`▍`', '▍')
+            code({ className, children, ...props }) {
+              const text = String(children)
+              if (text.startsWith('▍')) {
+                return (
+                  <span className="mt-1 animate-pulse cursor-default">▍</span>
+                )
               }
 
+              const content = text.replace('`▍`', '▍')
               const match = /language-(\w+)/.exec(className || '')
 
-              if (inline) {
+              if (!match && !content.includes('\n')) {
                 return (
                   <code className={className} {...props}>
-                    {children}
+                    {content}
                   </code>
                 )
               }
@@ -61,14 +63,14 @@ export function ChatMessage({ message, ...props }: ChatMessageProps) {
                 <CodeBlock
                   key={Math.random()}
                   language={(match && match[1]) || ''}
-                  value={String(children).replace(/\n$/, '')}
+                  value={content.replace(/\n$/, '')}
                   {...props}
                 />
               )
             }
           }}
         >
-          {message.content}
+          {content}
         </MemoizedReactMarkdown>
         <ChatMessageActions message={message} />
       </div>

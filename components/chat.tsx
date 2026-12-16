@@ -1,8 +1,13 @@
 'use client';
 
-import { useChat, type Message } from 'ai/react';
+import { useChat } from '@ai-sdk/react';
+import { DefaultChatTransport, type UIMessage } from 'ai';
+import { useMemo, useState } from 'react';
+import { toast } from 'react-hot-toast';
 
 import { cn, nanoid } from '@/lib/utils';
+import { type Character } from '@/lib/Character';
+import { saveLocalCharacter } from '@/lib/storage/browser';
 import { ChatList } from '@/components/chat-list';
 import { ChatPanel } from '@/components/chat-panel';
 import { EmptyScreen } from '@/components/empty-screen';
@@ -16,7 +21,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { useState } from 'react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { saveCharacterToKV } from '@/app/actions/characterActions';
@@ -24,50 +28,51 @@ import { getSession } from 'next-auth/react';
 
 const IS_PREVIEW = process.env.VERCEL_ENV === 'preview';
 export interface ChatProps extends React.ComponentProps<'div'> {
-  initialMessages?: Message[];
+  initialMessages?: UIMessage[];
   initialInput?: string;
   id?: string;
 }
 
-const saveCharacter = async (characterText: {
-  role: string;
-  content: string;
-}) => {
-  if (characterText.role === 'assistant') {
-    const content = characterText.content;
+const saveCharacter = async (message?: UIMessage) => {
+  if (!message || message.role !== 'assistant') {
+    toast.error("Couldn't find a character in that reply");
+    return;
+  }
+
+  const content = message.parts
+    .flatMap(part => (part.type === 'text' ? [part.text] : []))
+    .join('');
+  let characterJson: Record<string, any>;
+
+  try {
     const characterString = content.substring(
       content.indexOf('{'),
       content.lastIndexOf('}') + 1
     );
+    characterJson = JSON.parse(characterString);
 
-    const characterJson = JSON.parse(characterString);
-
-    if (!characterJson.id) {
-      characterJson.id = nanoid();
+    if (
+      !characterJson ||
+      typeof characterJson !== 'object' ||
+      Array.isArray(characterJson)
+    ) {
+      throw new Error('Invalid character');
     }
+  } catch {
+    toast.error("Couldn't find a character in that reply");
+    return;
+  }
 
-    const session = await getSession()
+  if (!characterJson.id) {
+    characterJson.id = nanoid();
+  }
 
-    if (session) {
-      const savedCharacter = await saveCharacterToKV(characterJson);
-      console.log('savedCharacter to kv', savedCharacter);
-    } else {
-      // User not logged in, save to local storage instead
-      const characters = JSON.parse(localStorage.getItem('characters') || '[]');
-      const characterIndex = characters.findIndex(
-        (character: any) => character.id === characterJson.id
-      );
-      if (characterIndex === -1) {
-        // no character of this ID found.
-        characters.push(characterJson);
-      } else {
-        characters[characterIndex] = characterJson;
-      }
+  const session = await getSession();
 
-      localStorage.setItem('characters', JSON.stringify(characters));
-
-      console.log('saved to local storage', characters);
-    }
+  if (session) {
+    await saveCharacterToKV(characterJson as Character);
+  } else {
+    saveLocalCharacter(characterJson as Character);
   }
 };
 
@@ -77,6 +82,7 @@ export function Chat({
   initialInput,
   className,
 }: ChatProps) {
+  const [chatId] = useState(() => id ?? nanoid());
   const [previewToken, setPreviewToken] = useLocalStorage<string | null>(
     'ai-token',
     null
@@ -85,35 +91,39 @@ export function Chat({
   const [previewTokenInput, setPreviewTokenInput] = useState(
     previewToken ?? ''
   );
-  const { messages, append, reload, stop, isLoading, input, setInput } =
-    useChat({
-      initialMessages,
-      initialInput,
-      id,
-      body: {
-        id,
-        previewToken,
-      },
-    });
+  const [input, setInput] = useState(initialInput ?? '');
+  const transport = useMemo(
+    () =>
+      new DefaultChatTransport({
+        api: '/api/chat',
+        body: { id: chatId, previewToken },
+      }),
+    [chatId, previewToken]
+  );
+  const { messages, sendMessage, regenerate, stop, status } = useChat({
+    id: chatId,
+    messages: initialMessages,
+    transport,
+  });
+  const isGenerating = status === 'streaming' || status === 'submitted';
 
   return (
     <>
       <div className={cn('pb-[200px] pt-4 md:pt-10', className)}>
-        {messages.length > 1 ? (
+        {messages.length > 0 ? (
           <>
             <ChatList messages={messages} />
-            <ChatScrollAnchor trackVisibility={isLoading} />
+            <ChatScrollAnchor trackVisibility={isGenerating} />
           </>
         ) : (
           <EmptyScreen setInput={setInput} />
         )}
       </div>
       <ChatPanel
-        id={id}
-        isLoading={isLoading}
+        status={status}
         stop={stop}
-        append={append}
-        reload={reload}
+        regenerate={regenerate}
+        sendMessage={sendMessage}
         saveCharacter={saveCharacter}
         messages={messages}
         input={input}

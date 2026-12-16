@@ -1,6 +1,6 @@
 'use client'
 
-import { type Message } from 'ai'
+import { type UIMessage } from 'ai'
 
 import { Button } from '@/components/ui/button'
 import { IconCheck, IconCopy } from '@/components/ui/icons'
@@ -8,7 +8,7 @@ import { useCopyToClipboard } from '@/lib/hooks/use-copy-to-clipboard'
 import { cn } from '@/lib/utils'
 
 interface ChatMessageActionsProps extends React.ComponentProps<'div'> {
-  message: Message
+  message: UIMessage
 }
 
 export function ChatMessageActions({
@@ -17,6 +17,9 @@ export function ChatMessageActions({
   ...props
 }: ChatMessageActionsProps) {
   const { isCopied, copyToClipboard } = useCopyToClipboard({ timeout: 2000 })
+  const content = message.parts
+    .flatMap(part => (part.type === 'text' ? [part.text] : []))
+    .join('')
 
   return (
     <div
@@ -29,7 +32,7 @@ export function ChatMessageActions({
       <Button
         variant="ghost"
         size="icon"
-        onClick={() => copyToClipboard(message.content)}
+        onClick={() => copyToClipboard(content)}
       >
         {isCopied ? <IconCheck /> : <IconCopy />}
         <span className="sr-only">Copy message</span>

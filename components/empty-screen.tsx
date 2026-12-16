@@ -1,11 +1,13 @@
-import { UseChatHelpers } from 'ai/react';
-
 import { Button } from '@/components/ui/button';
 import { ExternalLink } from '@/components/external-link';
 import { IconArrowRight } from '@/components/ui/icons';
 import { exampleMessages } from './initMessages';
 
-export function EmptyScreen({ setInput }: Pick<UseChatHelpers, 'setInput'>) {
+interface EmptyScreenProps {
+  setInput: (value: string) => void;
+}
+
+export function EmptyScreen({ setInput }: EmptyScreenProps) {
   return (
     <div className="mx-auto max-w-2xl px-4">
       <div className="rounded-lg border bg-background p-8">

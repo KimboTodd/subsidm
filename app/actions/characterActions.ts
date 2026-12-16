@@ -1,10 +1,13 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { kv } from '@vercel/kv';
 
 import { auth } from '@/auth';
 import { Character } from '@/lib/Character';
+import { store } from '@/lib/storage';
+import { nanoid } from '@/lib/utils';
+
+type StoredCharacter = Character & { id: string };
 
 export async function getCharacters(userId?: string | null) {
   if (!userId) {
@@ -12,24 +15,8 @@ export async function getCharacters(userId?: string | null) {
   }
 
   try {
-    const pipeline = kv.pipeline();
-    const characters: string[] = await kv.zrange(
-      `user:character:${userId}`,
-      0,
-      -1,
-      {
-        rev: true,
-      }
-    );
-
-    for (const character of characters) {
-      pipeline.hgetall(character);
-    }
-
-    const results = await pipeline.exec();
-
-    return results as Character[];
-  } catch (error) {
+    return await store.listByUser<StoredCharacter>('character', userId);
+  } catch {
     return [];
   }
 }
@@ -42,30 +29,30 @@ export async function removeCharacter({
   path: string;
 }) {
   const session = await auth();
+  const userId = session?.user?.id;
 
-  if (!session) {
+  if (!userId) {
     return {
       error: 'Unauthorized',
     };
   }
 
-  const uid = await kv.hget<string>(`character:${id}`, 'userId');
+  const character = await store.get<StoredCharacter>('character', id);
 
-  if (uid !== session?.user?.id) {
+  if (!character || character.userId !== userId) {
     return {
       error: 'Unauthorized',
     };
   }
 
-  await kv.del(`character:${id}`);
-  await kv.zrem(`user:character:${session.user.id}`, `character:${id}`);
+  await store.remove('character', id, userId);
 
   revalidatePath('/');
   return revalidatePath(path);
 }
 
 export async function getSharedCharacter(id: string) {
-  const character = await kv.hgetall<Character>(`character:${id}`);
+  const character = await store.get<StoredCharacter>('character', id);
 
   if (!character || !character.sharePath) {
     return null;
@@ -76,8 +63,17 @@ export async function getSharedCharacter(id: string) {
 
 export async function shareCharacter(character: Character) {
   const session = await auth();
+  const id = character.id;
 
-  if (!session?.user?.id || session.user.id !== character.userId) {
+  if (!id || !session?.user?.id || session.user.id !== character.userId) {
+    return {
+      error: 'Unauthorized',
+    };
+  }
+
+  const storedCharacter = await store.get<StoredCharacter>('character', id);
+
+  if (!storedCharacter || storedCharacter.userId !== session.user.id) {
     return {
       error: 'Unauthorized',
     };
@@ -85,10 +81,12 @@ export async function shareCharacter(character: Character) {
 
   const payload = {
     ...character,
-    sharePath: `/share/${character.id}`,
+    sharePath: `/share/${id}`,
   };
 
-  await kv.hmset(`character:${character.id}`, payload);
+  await store.update<StoredCharacter>('character', id, {
+    sharePath: payload.sharePath,
+  });
 
   return payload;
 }
@@ -98,8 +96,17 @@ export async function saveCharacterToKV(character: Character) {
 
   if (
     !session?.user?.id ||
-    (character.userId && session.user.id !== character.userId)
+    (character.userId && session.user.id !== String(character.userId))
   ) {
+    return {
+      error: 'Unauthorized',
+    };
+  }
+
+  const id = character.id ?? nanoid();
+  const existingCharacter = await store.get<StoredCharacter>('character', id);
+
+  if (existingCharacter && existingCharacter.userId !== session.user.id) {
     return {
       error: 'Unauthorized',
     };
@@ -107,13 +114,11 @@ export async function saveCharacterToKV(character: Character) {
 
   const payload = {
     ...character,
-    sharePath: `/share/${character.id}`,
+    id,
+    userId: session.user.id,
+    sharePath: `/share/${id}`,
   };
 
-  await kv.hmset(`character:${character.id}`, payload);
-  await kv.zadd(`user:character:${session.user.id}`, {
-    score: Date.now(),
-    member: `character:${character.id}`,
-  });
+  await store.put('character', payload);
   return payload;
 }
