@@ -1,12 +1,38 @@
 import { renderToStaticMarkup } from 'react-dom/server';
+import type { ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
 
-import { cardFixtures } from '@/lib/cards/fixtures';
-import type { CardId, SavedCard } from '@/lib/cards/library';
-import { itemCard } from '@/lib/cards/kinds/item';
-import { CardLibraryContext } from '@/lib/cards/use-card-library';
+import { cardFixtures } from '../lib/cards/fixtures';
+import type { CardId, SavedCard } from '../lib/cards/library';
+import { itemCard } from '../lib/cards/kinds/item';
+import { CardLibraryContext } from '../lib/cards/use-card-library';
 
 import { SavedCards } from './saved-cards';
+
+vi.mock('@/app/actions/cardActions', () => ({
+  listCards: vi.fn(),
+  removeCard: vi.fn(),
+  saveCard: vi.fn(),
+}));
+vi.mock('@/components/cards/card-view', () => ({
+  CardView: () => null,
+}));
+vi.mock('@/components/ui/button', () => import('./ui/button'));
+vi.mock('@/components/ui/dialog', () => ({
+  Dialog: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+  DialogContent: ({ children }: { children: ReactNode }) => (
+    <div>{children}</div>
+  ),
+  DialogTitle: ({ children }: { children: ReactNode }) => <h2>{children}</h2>,
+}));
+vi.mock('@/components/ui/icons', () => ({
+  IconTrash: () => null,
+}));
+vi.mock('@/lib/cards/registry', () => import('../lib/cards/registry'));
+vi.mock('@/lib/cards/use-card-library', () =>
+  import('../lib/cards/use-card-library'),
+);
+vi.mock('@/lib/utils', () => import('../lib/utils'));
 
 const savedCard: SavedCard = {
   kind: itemCard.kind,

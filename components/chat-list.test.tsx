@@ -3,12 +3,31 @@ import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
 
-import { CardLibraryContext } from '@/lib/cards/use-card-library';
-import type { CardId, SavedCard } from '@/lib/cards/library';
-import { cardFixtures } from '@/lib/cards/fixtures';
-import { itemCard } from '@/lib/cards/kinds/item';
+import { CardLibraryContext } from '../lib/cards/use-card-library';
+import type { CardId, SavedCard } from '../lib/cards/library';
+import { cardFixtures } from '../lib/cards/fixtures';
+import { itemCard } from '../lib/cards/kinds/item';
 
-import { ChatList } from './chat-list';
+vi.mock('@/app/actions/cardActions', () => ({
+  listCards: vi.fn(),
+  removeCard: vi.fn(),
+  saveCard: vi.fn(),
+}));
+vi.mock('@/components/cards/save-card-button', () =>
+  import('./cards/save-card-button'),
+);
+vi.mock('@/components/chat-message', () => import('./chat-message'));
+vi.mock('@/components/ui/button', () => import('./ui/button'));
+vi.mock('@/components/ui/separator', () => ({
+  Separator: () => null,
+}));
+vi.mock('@/lib/cards/use-card-library', () =>
+  import('../lib/cards/use-card-library'),
+);
+vi.mock('@/lib/hooks/use-copy-to-clipboard', () =>
+  import('../lib/hooks/use-copy-to-clipboard'),
+);
+vi.mock('@/lib/utils', () => import('../lib/utils'));
 
 vi.mock('./chat-message-actions', () => ({
   ChatMessageActions: () => null,
@@ -20,6 +39,8 @@ vi.mock('./ui/icons', () => ({
   IconOpenAI: () => null,
   IconUser: () => null,
 }));
+
+import { ChatList } from './chat-list';
 
 const offer = {
   kind: itemCard.kind,

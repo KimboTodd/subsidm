@@ -1,12 +1,23 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
-import { cardFixtures } from '@/lib/cards/fixtures';
-import { CardLibraryContext } from '@/lib/cards/use-card-library';
-import type { CardId, CardSource, SavedCard } from '@/lib/cards/library';
-import { itemCard } from '@/lib/cards/kinds/item';
+import { cardFixtures } from '../../lib/cards/fixtures';
+import { CardLibraryContext } from '../../lib/cards/use-card-library';
+import type { CardId, CardSource, SavedCard } from '../../lib/cards/library';
+import { itemCard } from '../../lib/cards/kinds/item';
 
 import { SaveCardButton } from './save-card-button';
+
+vi.mock('@/app/actions/cardActions', () => ({
+  listCards: vi.fn(),
+  removeCard: vi.fn(),
+  saveCard: vi.fn(),
+}));
+vi.mock('@/components/ui/button', () => import('../ui/button'));
+vi.mock('@/lib/cards/use-card-library', () =>
+  import('../../lib/cards/use-card-library'),
+);
+vi.mock('@/lib/utils', () => import('../../lib/utils'));
 
 const card = {
   kind: itemCard.kind,
