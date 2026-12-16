@@ -112,6 +112,13 @@ describe('mock chat model', () => {
     },
   );
 
+  it('prefers character cards over name and location details', async () => {
+    await expectMockCard(
+      `${initCharacterInput}The name is Ada, raised in a tavern.`,
+      'character',
+    );
+  });
+
   it('streams a location card for the place preset', async () => {
     await expectMockCard(exampleMessages[2].message, 'location');
   });
