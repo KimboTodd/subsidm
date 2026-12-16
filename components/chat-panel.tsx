@@ -3,7 +3,7 @@ import { type ChatStatus, type UIMessage } from 'ai';
 import { Button } from '@/components/ui/button';
 import { PromptForm } from '@/components/prompt-form';
 import { ButtonScrollToBottom } from '@/components/button-scroll-to-bottom';
-import { IconRefresh, IconStop, IconUserPlus } from '@/components/ui/icons';
+import { IconRefresh, IconStop } from '@/components/ui/icons';
 import { FooterText } from '@/components/footer';
 
 export interface ChatPanelProps {
@@ -14,7 +14,6 @@ export interface ChatPanelProps {
   messages: UIMessage[];
   input: string;
   setInput: (value: string) => void;
-  saveCharacter: (message?: UIMessage) => void | Promise<void>;
 }
 
 export function ChatPanel({
@@ -22,7 +21,6 @@ export function ChatPanel({
   stop,
   regenerate,
   sendMessage,
-  saveCharacter,
   input,
   setInput,
   messages,
@@ -45,30 +43,14 @@ export function ChatPanel({
             </Button>
           ) : (
             messages?.length > 1 && (
-              <>
-                <Button
-                  variant="outline"
-                  onClick={() => regenerate()}
-                  className="bg-background"
-                >
-                  <IconRefresh className="mr-2" />
-                  Regenerate response
-                </Button>
-
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    const lastAssistantMessage = [...messages]
-                      .reverse()
-                      .find(message => message.role === 'assistant');
-                    void saveCharacter(lastAssistantMessage);
-                  }}
-                  className="bg-background"
-                >
-                  <IconUserPlus className="mr-2" />
-                  Save Character
-                </Button>
-              </>
+              <Button
+                variant="outline"
+                onClick={() => regenerate()}
+                className="bg-background"
+              >
+                <IconRefresh className="mr-2" />
+                Regenerate response
+              </Button>
             )
           )}
         </div>
