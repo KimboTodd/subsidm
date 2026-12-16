@@ -1,0 +1,16 @@
+import { createOpenAI } from '@ai-sdk/openai';
+import { createProviderRegistry, type LanguageModel } from 'ai';
+
+export const DEFAULT_MODEL = 'openai:gpt-5-mini';
+
+export function getChatModel(opts?: { openaiApiKey?: string }): LanguageModel {
+  const registry = createProviderRegistry({
+    openai: createOpenAI({
+      apiKey: opts?.openaiApiKey || process.env.OPENAI_API_KEY,
+    }),
+  });
+
+  return registry.languageModel(
+    (process.env.AI_MODEL ?? DEFAULT_MODEL) as `openai:${string}`
+  );
+}

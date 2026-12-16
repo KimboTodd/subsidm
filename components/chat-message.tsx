@@ -1,4 +1,4 @@
-import { Message } from 'ai'
+import { type UIMessage } from 'ai'
 import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
 
@@ -9,10 +9,14 @@ import { IconOpenAI, IconUser } from '@/components/ui/icons'
 import { ChatMessageActions } from '@/components/chat-message-actions'
 
 export interface ChatMessageProps {
-  message: Message
+  message: UIMessage
 }
 
 export function ChatMessage({ message, ...props }: ChatMessageProps) {
+  const content = message.parts
+    .flatMap(part => (part.type === 'text' ? [part.text] : []))
+    .join('')
+
   return (
     <div
       className={cn('group relative mb-4 flex items-start md:-ml-12')}
@@ -66,7 +70,7 @@ export function ChatMessage({ message, ...props }: ChatMessageProps) {
             }
           }}
         >
-          {message.content}
+          {content}
         </MemoizedReactMarkdown>
         <ChatMessageActions message={message} />
       </div>

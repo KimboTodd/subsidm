@@ -1,7 +1,6 @@
 import * as React from 'react';
 import Link from 'next/link';
 import Textarea from 'react-textarea-autosize';
-import { UseChatHelpers } from 'ai/react';
 
 import { useEnterSubmit } from '@/lib/hooks/use-enter-submit';
 import { cn } from '@/lib/utils';
@@ -13,9 +12,10 @@ import {
 } from '@/components/ui/tooltip';
 import { IconArrowElbow, IconPlus } from '@/components/ui/icons';
 
-export interface PromptProps
-  extends Pick<UseChatHelpers, 'input' | 'setInput'> {
-  onSubmit: (value: string) => void;
+export interface PromptProps {
+  input: string;
+  setInput: (value: string) => void;
+  onSubmit: (value: string) => void | Promise<void>;
   isLoading: boolean;
 }
 
@@ -25,7 +25,6 @@ export function PromptForm({
   setInput,
   isLoading,
 }: PromptProps) {
-  console.log('input in prompt form:', input);
   const { formRef, onKeyDown } = useEnterSubmit();
   const inputRef = React.useRef<HTMLTextAreaElement>(null);
 

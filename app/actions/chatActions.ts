@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { kv } from '@vercel/kv';
 
 import { auth } from '@/auth';
+import { toUIMessages } from '@/lib/ai/legacy-messages';
 import { type Chat } from '@/lib/Chat';
 
 export async function getChats(userId?: string | null) {
@@ -25,7 +26,10 @@ export async function getChats(userId?: string | null) {
 
     const results = await pipeline.exec();
 
-    return results as Chat[];
+    return (results as Chat[]).map(chat => ({
+      ...chat,
+      messages: toUIMessages(chat.messages ?? []),
+    }));
   } catch (error) {
     return [];
   }
@@ -39,7 +43,10 @@ export async function getChat(id: string, userId: string) {
     return null;
   }
 
-  return chat;
+  return {
+    ...chat,
+    messages: toUIMessages(chat.messages ?? []),
+  };
 }
 
 export async function removeChat({ id, path }: { id: string; path: string }) {
@@ -104,7 +111,10 @@ export async function getSharedChat(id: string) {
     return null;
   }
 
-  return chat;
+  return {
+    ...chat,
+    messages: toUIMessages(chat.messages ?? []),
+  };
 }
 
 export async function shareChat(chat: Chat) {
