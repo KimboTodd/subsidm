@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { auth } from '@/auth';
 import { clearChats } from '@/app/actions/chatActions';
 import { Sidebar } from '@/components/sidebar';
+import { SavedCards } from '@/components/saved-cards';
 import { SidebarList } from '@/components/sidebar-list';
 import { IconNextChat, IconSeparator } from '@/components/ui/icons';
 import { SidebarFooter } from '@/components/sidebar-footer';
@@ -17,17 +18,21 @@ export async function Header() {
   return (
     <header className="sticky top-0 z-50 flex h-16 w-full shrink-0 items-center justify-between border-b bg-linear-to-b from-background/10 via-background/50 to-background/80 px-4 backdrop-blur-xl">
       <div className="flex items-center">
-        {session?.user ? (
-          <Sidebar>
+        <Sidebar>
+          <div className="shrink-0 max-h-[45%] overflow-auto">
+            <SavedCards />
+          </div>
+          {session?.user && (
             <React.Suspense fallback={<div className="flex-1 overflow-auto" />}>
               <SidebarList userId={session?.user?.id} />
             </React.Suspense>
-            <SidebarFooter>
-              <ThemeToggle />
-              <ClearHistory clearChats={clearChats} />
-            </SidebarFooter>
-          </Sidebar>
-        ) : (
+          )}
+          <SidebarFooter className="mt-auto">
+            <ThemeToggle />
+            {session?.user && <ClearHistory clearChats={clearChats} />}
+          </SidebarFooter>
+        </Sidebar>
+        {!session?.user && (
           <Link href="/" target="_blank" rel="nofollow">
             <IconNextChat className="mr-2 size-6 dark:hidden" inverted />
             <IconNextChat className="mr-2 hidden size-6 dark:block" />
