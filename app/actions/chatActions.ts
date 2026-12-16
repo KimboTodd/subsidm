@@ -2,42 +2,31 @@
 
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { kv } from '@vercel/kv';
 
 import { auth } from '@/auth';
 import { toUIMessages } from '@/lib/ai/legacy-messages';
 import { type Chat } from '@/lib/Chat';
+import { store } from '@/lib/storage';
 
 export async function getChats(userId?: string | null) {
-  console.log('getChats');
   if (!userId) {
     return [];
   }
 
   try {
-    const pipeline = kv.pipeline();
-    const chats: string[] = await kv.zrange(`user:chat:${userId}`, 0, -1, {
-      rev: true,
-    });
+    const chats = await store.listByUser<Chat>('chat', userId);
 
-    for (const chat of chats) {
-      pipeline.hgetall(chat);
-    }
-
-    const results = await pipeline.exec();
-
-    return (results as Chat[]).map(chat => ({
+    return chats.map(chat => ({
       ...chat,
       messages: toUIMessages(chat.messages ?? []),
     }));
-  } catch (error) {
+  } catch {
     return [];
   }
 }
 
 export async function getChat(id: string, userId: string) {
-  console.log('getChat');
-  const chat = await kv.hgetall<Chat>(`chat:${id}`);
+  const chat = await store.get<Chat>('chat', id);
 
   if (!chat || (userId && String(chat.userId) !== userId)) {
     return null;
@@ -50,32 +39,30 @@ export async function getChat(id: string, userId: string) {
 }
 
 export async function removeChat({ id, path }: { id: string; path: string }) {
-  console.log('removeChat');
   const session = await auth();
+  const userId = session?.user?.id;
 
-  if (!session) {
+  if (!userId) {
     return {
       error: 'Unauthorized',
     };
   }
 
-  const uid = await kv.hget<string>(`chat:${id}`, 'userId');
+  const chat = await store.get<Chat>('chat', id);
 
-  if (String(uid) !== session?.user?.id) {
+  if (!chat || chat.userId !== userId) {
     return {
       error: 'Unauthorized',
     };
   }
 
-  await kv.del(`chat:${id}`);
-  await kv.zrem(`user:chat:${session.user.id}`, `chat:${id}`);
+  await store.remove('chat', id, userId);
 
   revalidatePath('/');
   return revalidatePath(path);
 }
 
 export async function clearChats() {
-  console.log('clearChats');
   const session = await auth();
 
   if (!session?.user?.id) {
@@ -84,28 +71,14 @@ export async function clearChats() {
     };
   }
 
-  const chats: string[] = await kv.zrange(
-    `user:chat:${session.user.id}`,
-    0,
-    -1
-  );
-
-  const pipeline = kv.pipeline();
-
-  for (const chat of chats) {
-    pipeline.del(chat);
-    pipeline.zrem(`user:chat:${session.user.id}`, chat);
-  }
-
-  await pipeline.exec();
+  await store.removeAllByUser('chat', session.user.id);
 
   revalidatePath('/');
   return redirect('/');
 }
 
 export async function getSharedChat(id: string) {
-  console.log('getSharedChat');
-  const chat = await kv.hgetall<Chat>(`chat:${id}`);
+  const chat = await store.get<Chat>('chat', id);
 
   if (!chat || !chat.sharePath) {
     return null;
@@ -118,10 +91,17 @@ export async function getSharedChat(id: string) {
 }
 
 export async function shareChat(chat: Chat) {
-  console.log('shareChat');
   const session = await auth();
 
   if (!session?.user?.id || session.user.id !== String(chat.userId)) {
+    return {
+      error: 'Unauthorized',
+    };
+  }
+
+  const storedChat = await store.get<Chat>('chat', chat.id);
+
+  if (!storedChat || storedChat.userId !== session.user.id) {
     return {
       error: 'Unauthorized',
     };
@@ -132,7 +112,9 @@ export async function shareChat(chat: Chat) {
     sharePath: `/share/${chat.id}`,
   };
 
-  await kv.hmset(`chat:${chat.id}`, payload);
+  await store.update<Chat>('chat', chat.id, {
+    sharePath: payload.sharePath,
+  });
 
   return payload;
 }

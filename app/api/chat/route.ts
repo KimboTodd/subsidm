@@ -1,9 +1,10 @@
-import { kv } from '@vercel/kv'
 import { convertToModelMessages, streamText, type UIMessage } from 'ai'
 
 import { auth } from '@/auth'
 import { chatProviderOptions, getChatModel } from '@/lib/ai/model'
 import { SYSTEM_PROMPT } from '@/lib/ai/prompts'
+import { type Chat } from '@/lib/Chat'
+import { store } from '@/lib/storage'
 import { nanoid } from '@/lib/utils'
 
 export async function POST(req: Request) {
@@ -54,11 +55,13 @@ export async function POST(req: Request) {
           path,
           messages: completedMessages,
         }
-        await kv.hmset(`chat:${id}`, payload)
-        await kv.zadd(`user:chat:${userId}`, {
-          score: createdAt,
-          member: `chat:${id}`
-        })
+        const existing = await store.get<Chat>('chat', id)
+
+        if (existing && existing.userId !== userId) {
+          return
+        }
+
+        await store.put('chat', payload)
       }
     }
   })

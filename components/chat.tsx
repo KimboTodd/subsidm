@@ -7,6 +7,7 @@ import { toast } from 'react-hot-toast';
 
 import { cn, nanoid } from '@/lib/utils';
 import { type Character } from '@/lib/Character';
+import { saveLocalCharacter } from '@/lib/storage/browser';
 import { ChatList } from '@/components/chat-list';
 import { ChatPanel } from '@/components/chat-panel';
 import { EmptyScreen } from '@/components/empty-screen';
@@ -69,21 +70,9 @@ const saveCharacter = async (message?: UIMessage) => {
   const session = await getSession();
 
   if (session) {
-    const savedCharacter = await saveCharacterToKV(characterJson as Character);
-    console.log('savedCharacter to kv', savedCharacter);
+    await saveCharacterToKV(characterJson as Character);
   } else {
-    const characters = JSON.parse(localStorage.getItem('characters') || '[]');
-    const characterIndex = characters.findIndex(
-      (character: any) => character.id === characterJson.id
-    );
-    if (characterIndex === -1) {
-      characters.push(characterJson);
-    } else {
-      characters[characterIndex] = characterJson;
-    }
-
-    localStorage.setItem('characters', JSON.stringify(characters));
-    console.log('saved to local storage', characters);
+    saveLocalCharacter(characterJson as Character);
   }
 };
 
