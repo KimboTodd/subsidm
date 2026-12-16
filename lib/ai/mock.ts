@@ -5,10 +5,10 @@ import { cardFixtures } from '../cards/fixtures';
 import { cardToolName, type CardKind } from '../cards/registry';
 
 const cardKeywords: ReadonlyArray<[CardKind, RegExp]> = [
+  ['character', /\bcharacter\b/i],
   ['npc', /\b(npc|innkeeper|shopkeeper|villager)\b/i],
   ['names', /\bnames?\b/i],
   ['location', /\b(place|room|location|tavern)\b/i],
-  ['character', /\bcharacter\b/i],
   ['item', /\b(item|weapon|armor|loot|treasure|potion)\b/i],
 ];
 
