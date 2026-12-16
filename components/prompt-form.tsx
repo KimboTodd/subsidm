@@ -53,7 +53,7 @@ export function PromptForm({
               href="/"
               className={cn(
                 buttonVariants({ size: 'sm', variant: 'outline' }),
-                'absolute left-0 top-4 h-8 w-8 rounded-full bg-background p-0 sm:left-4',
+                'absolute top-4 left-0 h-8 w-8 rounded-full bg-background p-0 sm:left-4',
               )}
             >
               <IconPlus />
@@ -73,7 +73,7 @@ export function PromptForm({
           spellCheck={false}
           className="min-h-[60px] w-full resize-none bg-transparent px-4 py-[1.3rem] focus-within:outline-hidden sm:text-sm"
         />
-        <div className="absolute right-0 top-4 sm:right-4">
+        <div className="absolute top-4 right-0 sm:right-4">
           <Tooltip>
             <TooltipTrigger asChild>
               <Button

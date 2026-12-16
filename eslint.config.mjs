@@ -22,6 +22,8 @@ const eslintConfig = [
     },
     rules: {
       ...tailwindcss.configs.recommended.rules,
+      // Prettier sorts Tailwind classes.
+      'tailwindcss/classnames-order': 'off',
       'tailwindcss/no-custom-classname': 'off',
       eqeqeq: ['warn', 'smart'],
       'no-console': 'warn',

@@ -5,4 +5,6 @@ module.exports = {
   singleQuote: true,
   arrowParens: 'avoid',
   tabWidth: 2,
+  plugins: ['prettier-plugin-tailwindcss'],
+  tailwindStylesheet: './app/globals.css',
 };

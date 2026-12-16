@@ -31,12 +31,12 @@ export function UserMenu({ user }: UserMenuProps) {
           <Button variant="ghost" className="pl-0">
             {user?.image ? (
               <img
-                className="h-6 w-6 select-none rounded-full ring-1 ring-zinc-100/10 transition-opacity duration-300 hover:opacity-80"
+                className="h-6 w-6 rounded-full ring-1 ring-zinc-100/10 transition-opacity duration-300 select-none hover:opacity-80"
                 src={`${user.image}&s=60`}
                 alt={user.name ?? 'User Initials'}
               />
             ) : (
-              <div className="flex h-7 w-7 shrink-0 select-none items-center justify-center rounded-full bg-muted/50 text-xs font-medium uppercase text-muted-foreground">
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-muted/50 text-xs font-medium text-muted-foreground uppercase select-none">
                 {user?.name ? getUserInitials(user?.name) : null}
               </div>
             )}
