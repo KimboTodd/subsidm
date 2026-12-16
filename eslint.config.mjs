@@ -15,16 +15,6 @@ const eslintConfig = [
     languageOptions: {
       parser: tsParser,
     },
-    rules: {
-      'no-unused-vars': 'off',
-      '@typescript-eslint/no-unused-vars': [
-        'warn',
-        {
-          args: 'after-used',
-          ignoreRestSiblings: false,
-        },
-      ],
-    },
   },
   {
     plugins: {
@@ -46,6 +36,19 @@ const eslintConfig = [
         functions: ['cn', 'cva'],
         cssConfigPath: fileURLToPath(new URL('./app/globals.css', import.meta.url)),
       },
+    },
+  },
+  {
+    files: ['**/*.ts', '**/*.tsx'],
+    rules: {
+      'no-unused-vars': 'off',
+      '@typescript-eslint/no-unused-vars': [
+        'warn',
+        {
+          args: 'after-used',
+          ignoreRestSiblings: false,
+        },
+      ],
     },
   },
 ];
