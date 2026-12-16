@@ -51,7 +51,7 @@ export async function removeCharacter({
 
   const uid = await kv.hget<string>(`character:${id}`, 'userId');
 
-  if (uid !== session?.user?.id) {
+  if (String(uid) !== session?.user?.id) {
     return {
       error: 'Unauthorized',
     };
@@ -77,7 +77,7 @@ export async function getSharedCharacter(id: string) {
 export async function shareCharacter(character: Character) {
   const session = await auth();
 
-  if (!session?.user?.id || session.user.id !== character.userId) {
+  if (!session?.user?.id || session.user.id !== String(character.userId)) {
     return {
       error: 'Unauthorized',
     };
@@ -98,7 +98,7 @@ export async function saveCharacterToKV(character: Character) {
 
   if (
     !session?.user?.id ||
-    (character.userId && session.user.id !== character.userId)
+    (character.userId && session.user.id !== String(character.userId))
   ) {
     return {
       error: 'Unauthorized',

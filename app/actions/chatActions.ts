@@ -35,7 +35,7 @@ export async function getChat(id: string, userId: string) {
   console.log('getChat');
   const chat = await kv.hgetall<Chat>(`chat:${id}`);
 
-  if (!chat || (userId && chat.userId !== userId)) {
+  if (!chat || (userId && String(chat.userId) !== userId)) {
     return null;
   }
 
@@ -54,7 +54,7 @@ export async function removeChat({ id, path }: { id: string; path: string }) {
 
   const uid = await kv.hget<string>(`chat:${id}`, 'userId');
 
-  if (uid !== session?.user?.id) {
+  if (String(uid) !== session?.user?.id) {
     return {
       error: 'Unauthorized',
     };
@@ -111,7 +111,7 @@ export async function shareChat(chat: Chat) {
   console.log('shareChat');
   const session = await auth();
 
-  if (!session?.user?.id || session.user.id !== chat.userId) {
+  if (!session?.user?.id || session.user.id !== String(chat.userId)) {
     return {
       error: 'Unauthorized',
     };
