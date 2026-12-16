@@ -3,6 +3,8 @@ import { createProviderRegistry, type LanguageModel } from 'ai';
 
 export const DEFAULT_MODEL = 'openai:gpt-5-mini';
 
+export const chatProviderOptions = { openai: { store: false } };
+
 export function getChatModel(opts?: { openaiApiKey?: string }): LanguageModel {
   const registry = createProviderRegistry({
     openai: createOpenAI({

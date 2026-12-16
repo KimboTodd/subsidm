@@ -2,7 +2,7 @@ import { kv } from '@vercel/kv'
 import { convertToModelMessages, streamText, type UIMessage } from 'ai'
 
 import { auth } from '@/auth'
-import { getChatModel } from '@/lib/ai/model'
+import { chatProviderOptions, getChatModel } from '@/lib/ai/model'
 import { SYSTEM_PROMPT } from '@/lib/ai/prompts'
 import { nanoid } from '@/lib/utils'
 
@@ -23,6 +23,7 @@ export async function POST(req: Request) {
 
   const result = streamText({
     model: getChatModel({ openaiApiKey: previewToken }),
+    providerOptions: chatProviderOptions,
     system: SYSTEM_PROMPT,
     messages: await convertToModelMessages(messages),
   })
