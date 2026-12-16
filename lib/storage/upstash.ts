@@ -10,6 +10,20 @@ function userIndexKey(collection: Collection, userId: string) {
   return `user:${collection}:${userId}`;
 }
 
+function normalizeDocument<T extends StoredDocument>(
+  document: Record<string, unknown> | null
+): T | null {
+  if (!document) {
+    return null;
+  }
+
+  return {
+    ...document,
+    id: String(document.id),
+    userId: String(document.userId),
+  } as T;
+}
+
 export function createUpstashStore(): DocumentStore {
   const url =
     process.env.UPSTASH_REDIS_REST_URL ?? process.env.KV_REST_API_URL;
@@ -28,7 +42,7 @@ export function createUpstashStore(): DocumentStore {
         documentKey(collection, id)
       );
 
-      return document as T | null;
+      return normalizeDocument<T>(document);
     },
 
     async put<T extends StoredDocument>(collection: Collection, doc: T) {
@@ -67,19 +81,23 @@ export function createUpstashStore(): DocumentStore {
         pipeline.hgetall(key);
       }
 
-      const documents = (await pipeline.exec()) as unknown as Array<T | null>;
+      const documents = (await pipeline.exec()) as Array<
+        Record<string, unknown> | null
+      >;
 
-      return documents.filter(
-        (document): document is T =>
-          document !== null && document.userId === userId
-      );
+      return documents
+        .map(document => normalizeDocument<T>(document))
+        .filter(
+          (document): document is T =>
+            document !== null && String(document.userId) === String(userId)
+        );
     },
 
     async remove(collection: Collection, id: string, userId: string) {
       const key = documentKey(collection, id);
       const document = await redis.hgetall<Record<string, unknown>>(key);
 
-      if (!document || document.userId !== userId) {
+      if (!document || String(document.userId) !== String(userId)) {
         return;
       }
 
