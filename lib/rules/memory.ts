@@ -23,7 +23,7 @@ export const corpusFiles = [
 ] as const;
 
 const stopWords = new Set(
-  'a am an and are as at be been by can could did do does for from had has have how i if in is it me my of on or our should still than that the their them then there these they this to was we were what when where which who why will with would you your'.split(
+  'a am an and are as at be been by can could did do does first for from had has have how i if in is it me much my of on or our should still than that the their them then there these they this to was we were what when where which who why will with would you your'.split(
     ' ',
   ),
 );
@@ -72,6 +72,12 @@ function searchText(text: string): string {
   return text.replace(/<[^>]+>/g, ' ');
 }
 
+function searchCoverageText(text: string): string {
+  return searchText(text)
+    .replace(/\bAC\b/g, 'AC Armor Class')
+    .replace(/\bHP\b/g, 'HP Hit Points');
+}
+
 async function buildIndex() {
   const passages = (
     await Promise.all(
@@ -97,16 +103,17 @@ async function buildIndex() {
       statBlockTitle,
       context: passage.path.slice(2, -1).join(' '),
       text: searchText(passage.text),
+      coverageText: searchCoverageText(passage.text),
     };
   });
   const termSets = new Map(
-    documents.map(({ id, title, statBlockTitle, context, text }) => {
+    documents.map(({ id, title, statBlockTitle, context, coverageText }) => {
       const searchTitle = title || statBlockTitle;
       return [
         id,
         {
           title: new Set(tokenize(searchTitle)),
-          all: new Set(tokenize(`${searchTitle} ${context} ${text}`)),
+          all: new Set(tokenize(`${searchTitle} ${context} ${coverageText}`)),
         },
       ];
     }),
@@ -115,7 +122,7 @@ async function buildIndex() {
     fields: ['title', 'statBlockTitle', 'context', 'text'],
     tokenize,
     searchOptions: {
-      boost: { title: 8, statBlockTitle: 2, context: 2 },
+      boost: { title: 8, statBlockTitle: 4, context: 2 },
       prefix: term => term.length >= 5,
       fuzzy: term => (term.length >= 5 ? 0.2 : false),
     },
@@ -155,12 +162,12 @@ export function memoryRulesSource(): RulesSource {
           const matches = termSets.get(id)!;
           const coverage = terms.every(term => matches.all.has(term)) ? 4 : 1;
           const topic = matches.title.has(terms[0]) ? 2 : 1;
-          const fullTitle =
-            matches.title.size > 1 &&
+          const titleInQuery =
+            matches.title.size > 0 &&
             [...matches.title].every(term => terms.includes(term))
-              ? 1.5
+              ? 3
               : 1;
-          return { passage, score: score * coverage * topic * fullTitle };
+          return { passage, score: score * coverage * topic * titleInQuery };
         })
         .sort((a, b) => b.score - a.score)
         .slice(0, limit)
