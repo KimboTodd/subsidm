@@ -1,9 +1,8 @@
-import { nanoid } from '@/lib/utils';
 import { Chat } from '@/components/chat';
 import { initCharacterInput } from '@/components/initMessages';
 
 export default function IndexPage() {
-  const id = nanoid();
+  const id = crypto.randomUUID();
 
   return (
     <>

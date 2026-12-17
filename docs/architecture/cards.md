@@ -105,7 +105,8 @@ PR 1 merges first. PRs 2, 3 and 4 each branch from PR 1, own separate files and 
 **PR 3, card UI**
 - `CardView({ card, actions?: ReactNode })`, with renderers keyed by kind and a `FallbackCard`.
 - Streaming input shows a skeleton. A tool error shows an in-character error line.
-- `ChatMessage` gets `renderCardActions?: (card: Card, source: CardSource) => ReactNode`.
+- `ChatMessage` gets `cardActions?: (card: Card, source: { messageId: string; toolCallId: string }) => ReactNode`.
+- `SaveCardButton` adds `chatId` to the source before saving.
 
 **PR 4, library**
 - Server actions use `auth()` and `store` with collection `card`, with the same owner checks as chats.

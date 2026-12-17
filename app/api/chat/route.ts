@@ -12,7 +12,6 @@ import { hasAssistantContent } from '@/lib/ai/reply';
 import { cardTools } from '@/lib/cards/tools';
 import { type Chat } from '@/lib/Chat';
 import { store } from '@/lib/storage';
-import { nanoid } from '@/lib/utils';
 
 export async function POST(req: Request) {
   const json = await req.json();
@@ -20,7 +19,7 @@ export async function POST(req: Request) {
   const messages = (json.messages as UIMessage[]).filter(
     message => message.role !== 'system',
   );
-  const id = typeof json.id === 'string' ? json.id : nanoid();
+  const id = typeof json.id === 'string' ? json.id : crypto.randomUUID();
   const session = await auth();
   const title =
     messages

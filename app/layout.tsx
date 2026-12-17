@@ -1,4 +1,5 @@
 import { Metadata, Viewport } from 'next';
+import { auth } from '@/auth';
 
 import { Toaster } from 'react-hot-toast';
 
@@ -38,7 +39,9 @@ interface RootLayoutProps {
   children: React.ReactNode;
 }
 
-export default function RootLayout({ children }: RootLayoutProps) {
+export default async function RootLayout({ children }: RootLayoutProps) {
+  const session = await auth();
+
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -52,7 +55,12 @@ export default function RootLayout({ children }: RootLayoutProps) {
         )}
       >
         <Toaster />
-        <Providers attribute="class" defaultTheme="system" enableSystem>
+        <Providers
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          signedIn={!!session?.user}
+        >
           <div className="flex min-h-screen flex-col">
             {/* @ts-ignore */}
             <Header />

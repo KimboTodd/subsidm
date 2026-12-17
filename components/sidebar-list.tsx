@@ -11,6 +11,7 @@ export async function SidebarList({ userId }: SidebarListProps) {
 
   return (
     <div className="flex-1 overflow-auto">
+      <h2 className="px-3 py-4 text-sm font-semibold">Chat history</h2>
       {chats?.length ? (
         <div className="space-y-2 px-2">
           {chats.map(

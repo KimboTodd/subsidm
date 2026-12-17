@@ -3,11 +3,8 @@
 import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport, type UIMessage } from 'ai';
 import { useMemo, useState } from 'react';
-import { toast } from 'react-hot-toast';
 
-import { cn, nanoid } from '@/lib/utils';
-import { type Character } from '@/lib/Character';
-import { saveLocalCharacter } from '@/lib/storage/browser';
+import { cn } from '@/lib/utils';
 import { ChatList } from '@/components/chat-list';
 import { ChatPanel } from '@/components/chat-panel';
 import { EmptyScreen } from '@/components/empty-screen';
@@ -23,8 +20,6 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
-import { saveCharacterToKV } from '@/app/actions/characterActions';
-import { getSession } from 'next-auth/react';
 
 const IS_PREVIEW = process.env.VERCEL_ENV === 'preview';
 export interface ChatProps extends React.ComponentProps<'div'> {
@@ -33,56 +28,13 @@ export interface ChatProps extends React.ComponentProps<'div'> {
   id?: string;
 }
 
-const saveCharacter = async (message?: UIMessage) => {
-  if (!message || message.role !== 'assistant') {
-    toast.error("Couldn't find a character in that reply");
-    return;
-  }
-
-  const content = message.parts
-    .flatMap(part => (part.type === 'text' ? [part.text] : []))
-    .join('');
-  let characterJson: Record<string, any>;
-
-  try {
-    const characterString = content.substring(
-      content.indexOf('{'),
-      content.lastIndexOf('}') + 1,
-    );
-    characterJson = JSON.parse(characterString);
-
-    if (
-      !characterJson ||
-      typeof characterJson !== 'object' ||
-      Array.isArray(characterJson)
-    ) {
-      throw new Error('Invalid character');
-    }
-  } catch {
-    toast.error("Couldn't find a character in that reply");
-    return;
-  }
-
-  if (!characterJson.id) {
-    characterJson.id = nanoid();
-  }
-
-  const session = await getSession();
-
-  if (session) {
-    await saveCharacterToKV(characterJson as Character);
-  } else {
-    saveLocalCharacter(characterJson as Character);
-  }
-};
-
 export function Chat({
   id,
   initialMessages,
   initialInput,
   className,
 }: ChatProps) {
-  const [chatId] = useState(() => id ?? nanoid());
+  const [chatId] = useState(() => id ?? crypto.randomUUID());
   const [previewToken, setPreviewToken] = useLocalStorage<string | null>(
     'ai-token',
     null,
@@ -112,7 +64,7 @@ export function Chat({
       <div className={cn('pt-4 pb-50 md:pt-10', className)}>
         {messages.length > 0 ? (
           <>
-            <ChatList messages={messages} />
+            <ChatList messages={messages} chatId={chatId} />
             <ChatScrollAnchor trackVisibility={isGenerating} />
           </>
         ) : (
@@ -124,7 +76,6 @@ export function Chat({
         stop={stop}
         regenerate={regenerate}
         sendMessage={sendMessage}
-        saveCharacter={saveCharacter}
         messages={messages}
         input={input}
         setInput={setInput}
