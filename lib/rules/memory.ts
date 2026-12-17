@@ -182,9 +182,15 @@ export function memoryRulesSource(): RulesSource {
             [...matches.title].every(term => terms.includes(term))
               ? 1.5
               : 1;
+          const descriptiveTitle =
+            matches.title.size > 0 &&
+            [...matches.title].every(term => terms.includes(term)) &&
+            matches.title.size >= terms.length / 2
+              ? 3
+              : fullTitle;
           const titleScore = matches.isStatBlockTitle
             ? titleInQuery
-            : fullTitle;
+            : descriptiveTitle;
           return { passage, score: score * coverage * topic * titleScore };
         })
         .sort((a, b) => b.score - a.score)

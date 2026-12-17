@@ -90,6 +90,7 @@ const goldenQueries = [
     'rules-glossary/rules-definitions/unarmed-strike',
   ],
   ['Can Magic Missile miss?', 'spells/spell-descriptions/magic-missile'],
+  ['What does the Blur spell do?', 'spells/spell-descriptions/blur'],
   [
     "Does Counterspell expend the target's slot?",
     'spells/spell-descriptions/counterspell',
