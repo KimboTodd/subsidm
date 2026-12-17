@@ -55,8 +55,7 @@ export function PromptForm({
               type="button"
               onClick={() => {
                 if (pathname === '/') {
-                  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-                  window.location.assign('/');
+                  window.location.reload();
                   return;
                 }
 
