@@ -174,7 +174,7 @@ export function memoryRulesSource(): RulesSource {
           const coverage = terms.every(term => matches.all.has(term)) ? 4 : 1;
           const topic =
             firstSurfaceTerm && matches.surfaceTitle.has(firstSurfaceTerm)
-              ? 1 + 2 / (titleTermFrequency.get(firstSurfaceTerm) ?? 1)
+              ? 1 + 4 / (titleTermFrequency.get(firstSurfaceTerm) ?? 1)
               : 1;
           const titleInQuery =
             matches.title.size > 0 &&
