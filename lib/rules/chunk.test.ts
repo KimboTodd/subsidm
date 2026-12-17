@@ -168,7 +168,7 @@ it('keeps stat-block sections nested in the corpus', () => {
 
   for (const file of ['spells.md', 'magic-items.md'] as const) {
     const { markdown, passages } = corpus.find(entry => entry.file === file)!;
-    const parentByStatBlock =
+    const parentByStatBlock: Record<string, string> =
       file === 'spells.md'
         ? {
             'Animated Object': 'Animate Objects',

@@ -126,18 +126,32 @@ describe('bundled rules search', () => {
     const passages = await rules.search(question, { limit: 3 });
     expect(passages).toHaveLength(3);
     expect(passages.map(({ id }) => id)).toContain(expectedId);
-    const passage = passages.find(({ id }) => id === expectedId)!;
-
-    if (question === 'giant insect bonus actions') {
-      expect(passage.text).toContain('Venomous Spew');
-    } else if (question === 'brown bear multiattack') {
-      expect(passage.path).toContain('Brown Bear');
-      expect(passage.text).toContain('Multiattack');
-    } else if (question === 'figurine of wondrous power golden lions') {
-      expect(passage.path).toContain('Figurine of Wondrous Power');
-      expect(passage.text).toContain('Golden Lions');
-    }
   });
+
+  it.each([
+    [
+      'giant insect bonus actions',
+      'spells/spell-descriptions/giant-insect/giant-insect',
+      'Giant Insect',
+      'Venomous Spew',
+    ],
+    ['brown bear multiattack', 'animals/brown-bear', 'Brown Bear', 'Multiattack'],
+    [
+      'figurine of wondrous power golden lions',
+      'magic-items/magic-items-a-z/figurine-of-wondrous-power~2',
+      'Figurine of Wondrous Power',
+      'Golden Lions',
+    ],
+  ] as const)(
+    'returns the expected stat-block content for %s',
+    async (question, expectedId, expectedPath, expectedText) => {
+      const passages = await rules.search(question, { limit: 3 });
+      const passage = passages.find(({ id }) => id === expectedId);
+
+      expect(passage?.path).toContain(expectedPath);
+      expect(passage?.text).toContain(expectedText);
+    },
+  );
 
   it('returns no passages for unknown terms or blank queries', async () => {
     await expect(rules.search('quuxzork')).resolves.toEqual([]);
