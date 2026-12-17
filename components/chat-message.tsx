@@ -1,7 +1,6 @@
 import { type UIMessage } from 'ai';
 import type { ReactNode } from 'react';
 import remarkGfm from 'remark-gfm';
-import remarkMath from 'remark-math';
 
 import {
   CARD_TOOL_PREFIX,
@@ -114,7 +113,7 @@ function MessageMarkdown({ content }: { content: string }) {
   return (
     <MemoizedReactMarkdown
       className="prose wrap-break-word dark:prose-invert prose-p:leading-relaxed prose-pre:p-0"
-      remarkPlugins={[remarkGfm, remarkMath]}
+      remarkPlugins={[remarkGfm]}
       components={{
         p({ children }) {
           return <p className="mb-2 last:mb-0">{children}</p>;

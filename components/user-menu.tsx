@@ -1,6 +1,6 @@
-/* eslint-disable @next/next/no-img-element */
 'use client';
 
+import Image from 'next/image';
 import { type Session } from 'next-auth';
 import { signOut } from 'next-auth/react';
 
@@ -30,9 +30,11 @@ export function UserMenu({ user }: UserMenuProps) {
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" className="pl-0">
             {user?.image ? (
-              <img
+              <Image
+                width={24}
+                height={24}
                 className="size-6 rounded-full ring-1 ring-zinc-100/10 transition-opacity duration-300 select-none hover:opacity-80"
-                src={`${user.image}&s=60`}
+                src={user.image}
                 alt={user.name ?? 'User Initials'}
               />
             ) : (
