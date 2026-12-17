@@ -1,0 +1,126 @@
+import { describe, expect, it } from 'vitest';
+
+import { rules } from './index';
+import { tokenize, tokenizeQuery } from './memory';
+
+it('stems plural endings without stripping short words or double s', () => {
+  expect(tokenize('throws saves boxes gas miss')).toEqual([
+    'throw',
+    'save',
+    'box',
+    'gas',
+    'miss',
+  ]);
+});
+
+it('expands a query alias only when all its stemmed tokens are present', () => {
+  expect(tokenizeQuery('Are saves against death possible?')).toEqual([
+    'save',
+    'against',
+    'death',
+    'possible',
+    'saving',
+    'throw',
+  ]);
+  expect(tokenizeQuery('Are saves possible?')).toEqual(['save', 'possible']);
+  expect(tokenize('death saves')).toEqual(['death', 'save']);
+});
+
+const goldenQueries = [
+  [
+    'Can a grappled creature still cast spells?',
+    'rules-glossary/rules-definitions/grappled-condition',
+  ],
+  ['How can I escape a grapple?', 'rules-glossary/rules-definitions/grappling'],
+  [
+    'Does forced movement provoke an opportunity attack?',
+    'playing-the-game/combat/melee-attacks/opportunity-attacks',
+  ],
+  ['What does half cover give me?', 'playing-the-game/combat/cover'],
+  [
+    'How high is the save DC to keep concentration?',
+    'rules-glossary/rules-definitions/concentration',
+  ],
+  [
+    'Does exhaustion reduce Speed?',
+    'rules-glossary/rules-definitions/exhaustion-condition',
+  ],
+  [
+    'How many hours of sleep does a long rest require?',
+    'rules-glossary/rules-definitions/long-rest',
+  ],
+  ['Can I Ready a spell?', 'rules-glossary/rules-definitions/ready-action'],
+  [
+    'Is the first death save a Constitution save?',
+    'playing-the-game/damage-and-healing/dropping-to-0-hit-points/death-saving-throws',
+  ],
+  [
+    'Do temporary hit points stack?',
+    'playing-the-game/damage-and-healing/temporary-hit-points/they-don-t-stack',
+  ],
+  [
+    'What movement does difficult terrain cost?',
+    'rules-glossary/rules-definitions/difficult-terrain',
+  ],
+  [
+    'Does surprise stop my first turn?',
+    'rules-glossary/rules-definitions/surprise',
+  ],
+  [
+    "Can a creature see me if I'm invisible?",
+    'rules-glossary/rules-definitions/invisible-condition',
+  ],
+  [
+    'How long can I hold my breath?',
+    'rules-glossary/rules-definitions/suffocation-hazard',
+  ],
+  [
+    'What can an Unarmed Strike do besides damage?',
+    'rules-glossary/rules-definitions/unarmed-strike',
+  ],
+  ['Can Magic Missile miss?', 'spells/spell-descriptions/magic-missile'],
+  [
+    "Does Counterspell expend the target's slot?",
+    'spells/spell-descriptions/counterspell',
+  ],
+  ["What's the radius of Fireball?", 'spells/spell-descriptions/fireball'],
+  [
+    'How much can a Bag of Holding carry?',
+    'magic-items/magic-items-a-z/bag-of-holding',
+  ],
+  ['How far can I throw a net?', 'equipment/adventuring-gear/net-1-gp'],
+  [
+    'What can an adult black dragon do?',
+    'monsters-A-Z/black-dragons/adult-black-dragon',
+  ],
+  ["What's a wolf's AC?", 'animals/wolf'],
+  [
+    'When can a rogue use Sneak Attack?',
+    'classes/rogue/rogue-class-features/level-1-sneak-attack',
+  ],
+  [
+    'What does Acolyte give me?',
+    'character-origins/character-backgrounds/background-descriptions/acolyte',
+  ],
+  [
+    'How many abilities do I pick for a custom background?',
+    'gameplay-toolbox/creating-a-background/1-choose-abilities',
+  ],
+  [
+    'Does a long rest remove exhaustion?',
+    'rules-glossary/rules-definitions/exhaustion-condition',
+  ],
+] as const;
+
+describe('bundled rules search', () => {
+  it.each(goldenQueries)('%s', async (question, expectedId) => {
+    const passages = await rules.search(question, { limit: 3 });
+    expect(passages).toHaveLength(3);
+    expect(passages.map(({ id }) => id)).toContain(expectedId);
+  });
+
+  it('returns no passages for unknown terms or blank queries', async () => {
+    await expect(rules.search('quuxzork')).resolves.toEqual([]);
+    await expect(rules.search('  ')).resolves.toEqual([]);
+  });
+});
