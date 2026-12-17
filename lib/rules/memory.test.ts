@@ -205,4 +205,12 @@ describe('bundled rules search', () => {
     await expect(rules.search('quuxzork')).resolves.toEqual([]);
     await expect(rules.search('  ')).resolves.toEqual([]);
   });
+
+  it('prefers exact surface titles for stemmed single-word queries', async () => {
+    const passages = await rules.search('grappled', { limit: 4 });
+
+    expect(passages[0]?.id).toBe(
+      'rules-glossary/rules-definitions/grappled-condition',
+    );
+  });
 });
