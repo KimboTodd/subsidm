@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import MiniSearch from 'minisearch';
+import { stemmer } from 'stemmer';
 
 import { chunkMarkdown } from './chunk';
 import type { RulesSource } from './types';
@@ -45,21 +46,7 @@ export function tokenize(text: string): string[] {
     .replace(/['’](?:s|m)\b/g, '')
     .split(/[^\p{L}\p{N}]+/u)
     .filter(term => term && !stopWords.has(term))
-    .map(term => {
-      if (term.length <= 3 || /(?:ss|us|is)$/.test(term)) return term;
-      const singular = /(?:ch|sh|ss|x|z|s)es$/.test(term)
-        ? term.slice(0, -2)
-        : term.replace(/s$/, '');
-      if (singular.endsWith('ing')) {
-        const root = singular.slice(0, -3);
-        if (root.length > 3) {
-          return /([a-z])\1$/.test(root) && !/[lsz]$/.test(root)
-            ? root.slice(0, -1)
-            : root;
-        }
-      }
-      return singular;
-    });
+    .map(stemmer);
 }
 
 const aliasTerms = queryAliases.map(([phrase, srdTerms]) => ({
