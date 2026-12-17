@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { defineCardType } from '../define';
+import { field, lines } from '../text';
 
 const npcSchema = z
   .object({
@@ -22,4 +23,13 @@ export const npcCard = defineCardType({
     'Create an NPC card when the DM asks for a non-player character.',
   schema: npcSchema,
   title: data => data.name,
+  toText: data =>
+    lines(
+      data.role,
+      field('Appearance', data.appearance),
+      field('Personality', data.personality),
+      field('Motivation', data.motivation),
+      data.secret && field('Secret', data.secret),
+      data.voice && field('Voice', data.voice),
+    ),
 });

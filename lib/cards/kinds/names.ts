@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { defineCardType } from '../define';
+import { lines } from '../text';
 
 const namesSchema = z
   .object({
@@ -30,4 +31,12 @@ export const namesCard = defineCardType({
   description: 'Create a names card when the DM asks for a list of names.',
   schema: namesSchema,
   title: data => data.theme,
+  toText: data =>
+    lines(
+      data.names
+        .map(
+          ({ name, note }) => `- ${name}${note ? ` — ${note}` : ''}`,
+        )
+        .join('\n'),
+    ),
 });

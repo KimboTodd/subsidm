@@ -44,6 +44,16 @@ export function getCardType(kind: string): AnyCardType | undefined {
   return cardTypes.find(cardType => cardType.kind === kind);
 }
 
+export function cardToText(card: Card): string {
+  const cardType = getCardType(card.kind);
+  if (!cardType) {
+    throw new Error('Unknown card kind');
+  }
+
+  const title = cardType.title(card.data as never);
+  return `**${cardType.label}: ${title}**\n\n${cardType.toText(card.data as never)}`;
+}
+
 export function parseCard(raw: unknown): ParsedCard {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
     return { ok: false, reason: 'invalid', raw };
