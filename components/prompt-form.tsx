@@ -1,6 +1,6 @@
 import * as React from 'react';
-import Link from 'next/link';
 import Textarea from 'react-textarea-autosize';
+import { usePathname, useRouter } from 'next/navigation';
 
 import { useEnterSubmit } from '@/lib/hooks/use-enter-submit';
 import { cn } from '@/lib/utils';
@@ -25,6 +25,8 @@ export function PromptForm({
   setInput,
   isLoading,
 }: PromptProps) {
+  const pathname = usePathname();
+  const router = useRouter();
   const { formRef, onKeyDown } = useEnterSubmit();
   const inputRef = React.useRef<HTMLTextAreaElement>(null);
 
@@ -49,8 +51,16 @@ export function PromptForm({
       <div className="relative flex max-h-60 w-full grow flex-col overflow-hidden bg-background px-8 sm:rounded-md sm:border sm:px-12">
         <Tooltip>
           <TooltipTrigger asChild>
-            <Link
-              href="/"
+            <button
+              type="button"
+              onClick={() => {
+                if (pathname === '/') {
+                  window.location.reload();
+                  return;
+                }
+
+                router.push('/');
+              }}
               className={cn(
                 buttonVariants({ size: 'sm', variant: 'outline' }),
                 'absolute top-4 left-0 size-8 rounded-full bg-background p-0 sm:left-4',
@@ -58,7 +68,7 @@ export function PromptForm({
             >
               <IconPlus />
               <span className="sr-only">New Chat</span>
-            </Link>
+            </button>
           </TooltipTrigger>
           <TooltipContent>New Chat</TooltipContent>
         </Tooltip>
