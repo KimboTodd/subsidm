@@ -34,9 +34,7 @@ export const namesCard = defineCardType({
   toText: data =>
     lines(
       data.names
-        .map(
-          ({ name, note }) => `- ${name}${note ? ` — ${note}` : ''}`,
-        )
+        .map(({ name, note }) => `- ${name}${note ? ` — ${note}` : ''}`)
         .join('\n'),
     ),
 });

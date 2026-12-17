@@ -11,7 +11,5 @@ export function list(label: string, items: readonly string[]): string {
 }
 
 export function lines(...blocks: (string | undefined)[]): string {
-  return blocks
-    .filter((block): block is string => Boolean(block))
-    .join('\n\n');
+  return blocks.filter((block): block is string => Boolean(block)).join('\n\n');
 }

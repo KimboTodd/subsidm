@@ -134,9 +134,11 @@ describe('card registry', () => {
       } as Card;
       const text = cardToText(card);
 
-      expect(text).toStartWith(
-        `**${cardType.label}: ${cardType.title(card.data as never)}**`,
-      );
+      expect(
+        text.startsWith(
+          `**${cardType.label}: ${cardType.title(card.data as never)}**`,
+        ),
+      ).toBe(true);
       expect(text).toContain(representativeValues[cardType.kind]);
     }
   });

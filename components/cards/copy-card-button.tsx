@@ -1,9 +1,9 @@
 'use client';
 
-import { Button } from '@/components/ui/button';
-import { IconCheck, IconCopy } from '@/components/ui/icons';
-import { cardToText, type Card } from '@/lib/cards/registry';
-import { useCopyToClipboard } from '@/lib/hooks/use-copy-to-clipboard';
+import { Button } from '../ui/button';
+import { IconCheck, IconCopy } from '../ui/icons';
+import { cardToText, type Card } from '../../lib/cards/registry';
+import { useCopyToClipboard } from '../../lib/hooks/use-copy-to-clipboard';
 
 export function CopyCardButton({ card }: { card: Card }) {
   const { isCopied, copyToClipboard } = useCopyToClipboard({ timeout: 2000 });
