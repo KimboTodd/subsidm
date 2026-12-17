@@ -8,8 +8,8 @@ Status: **Done**, **Next** (being built), **Later** (planned) or **Future** (wan
 |---|---|
 | In-character chat that generates on demand | Done |
 | No-key mock model for testing | Done |
-| Cards: generated items show as cards in chat, built as a pluggable system so card types can be added or removed easily (first set: character, NPC, names, location, item, rule) | Next |
-| Saved cards, in the browser and synced when signed in | Next |
+| Cards: generated items show as cards in chat, built as a pluggable system so card types can be added or removed easily (first set: character, NPC, names, location, item) | Done |
+| Saved cards, in the browser and synced when signed in | Done |
 | Rules lookup that quotes the 2024 5e SRD 5.2.1 | Next |
 | Campaigns that group chats and cards and hold game context | Next |
 | Player sheets: the DM sees each player's stats at a glance | Later |
