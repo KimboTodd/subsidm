@@ -17,6 +17,7 @@ export function getChatModel(opts?: { openaiApiKey?: string }): LanguageModel {
 
   return registry.languageModel(
     (process.env.AI_MODEL ?? DEFAULT_MODEL) as
-      `openai:${string}` | `mock:${string}`,
+      | `openai:${string}`
+      | `mock:${string}`,
   );
 }
