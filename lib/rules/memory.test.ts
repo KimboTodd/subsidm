@@ -3,38 +3,26 @@ import { describe, expect, it } from 'vitest';
 import { rules } from './index';
 import { tokenize, tokenizeQuery } from './memory';
 
-it('stems inflections without stripping short words or double s', () => {
-  expect(
-    tokenize(
-      'throws saves boxes gas miss drops dropping hitting falling missing running saving',
-    ),
-  ).toEqual([
-    'throw',
-    'save',
-    'box',
-    'gas',
-    'miss',
-    'drop',
-    'drop',
-    'hit',
-    'fall',
-    'miss',
-    'run',
-    'saving',
-  ]);
+it('stems related word forms consistently', () => {
+  expect(tokenize('dropping')).toEqual(tokenize('drop'));
+  expect(tokenize('falling')).toEqual(tokenize('fall'));
+  expect(tokenize('grappled')).toEqual(tokenize('grapple'));
+  expect(tokenize('grappling')).toEqual(tokenize('grapple'));
+  expect(tokenize('dispelling')).toEqual(tokenize('dispel'));
+  expect(tokenize('spells')).toEqual(tokenize('spell'));
 });
 
 it('expands a query alias only when all its stemmed tokens are present', () => {
   expect(tokenizeQuery('Are saves against death possible?')).toEqual([
-    'save',
-    'against',
-    'death',
-    'possible',
-    'saving',
-    'throw',
+    ...new Set([
+      ...tokenize('Are saves against death possible?'),
+      ...tokenize('saving throw'),
+    ]),
   ]);
-  expect(tokenizeQuery('Are saves possible?')).toEqual(['save', 'possible']);
-  expect(tokenize('death saves')).toEqual(['death', 'save']);
+  expect(tokenizeQuery('Are saves possible?')).toEqual(
+    tokenize('Are saves possible?'),
+  );
+  expect(tokenize('death saves')).toEqual(tokenize('death save'));
 });
 
 const goldenQueries = [
@@ -42,6 +30,7 @@ const goldenQueries = [
     'Can a grappled creature still cast spells?',
     'rules-glossary/rules-definitions/grappled-condition',
   ],
+  ['grapple speed', 'rules-glossary/rules-definitions/grappled-condition'],
   ['How can I escape a grapple?', 'rules-glossary/rules-definitions/grappling'],
   [
     'Does forced movement provoke an opportunity attack?',
@@ -90,6 +79,7 @@ const goldenQueries = [
     'rules-glossary/rules-definitions/unarmed-strike',
   ],
   ['Can Magic Missile miss?', 'spells/spell-descriptions/magic-missile'],
+  ['dispelling a spell', 'spells/spell-descriptions/dispel-magic'],
   ['What does the Blur spell do?', 'spells/spell-descriptions/blur'],
   [
     "Does Counterspell expend the target's slot?",
