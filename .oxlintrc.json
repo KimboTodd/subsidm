@@ -10,7 +10,10 @@
     "oxc",
     "vitest"
   ],
-  "env": { "browser": true, "node": true },
+  "env": {
+    "browser": true,
+    "node": true
+  },
   "ignorePatterns": [".next/**", "next-env.d.ts"],
   "rules": {
     "react/rules-of-hooks": "error",
@@ -21,7 +24,11 @@
     "prefer-template": "warn",
     "no-unused-vars": [
       "warn",
-      { "args": "after-used", "ignoreRestSiblings": false }
-    ]
+      {
+        "args": "after-used",
+        "ignoreRestSiblings": false
+      }
+    ],
+    "vitest/require-mock-type-parameters": "off"
   }
 }
