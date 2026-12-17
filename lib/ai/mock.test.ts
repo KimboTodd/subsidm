@@ -11,8 +11,14 @@ import {
   initCharacterInput,
 } from '../../components/initMessages';
 import { cardFixtures } from '../cards/fixtures';
-import { cardToolName, type CardKind } from '../cards/registry';
+import {
+  cardFromToolPart,
+  cardToolName,
+  type CardKind,
+} from '../cards/registry';
 import { cardTools } from '../cards/tools';
+import { rules } from '../rules';
+import { rulesTools } from '../rules/tool';
 import { chatProviderOptions, getChatModel } from './model';
 
 function streamMockReply(prompt: string, history: ModelMessage[] = []) {
@@ -23,8 +29,8 @@ function streamMockReply(prompt: string, history: ModelMessage[] = []) {
     model: getChatModel(),
     providerOptions: chatProviderOptions,
     messages: [...history, { role: 'user', content: prompt }],
-    tools: cardTools(),
-    stopWhen: stepCountIs(2),
+    tools: { ...cardTools(), ...rulesTools(rules) },
+    stopWhen: stepCountIs(3),
   });
 }
 
@@ -77,6 +83,19 @@ describe('mock chat model', () => {
     await expectMockCard(`Make me a ${keyword}.`, kind);
   });
 
+  it('streams a character card for a grappling-themed character request', async () => {
+    const steps = await streamMockReply(
+      'make me a character who loves grappling',
+    ).steps;
+
+    expect(steps[0].toolResults).toMatchObject([
+      {
+        toolName: 'create_character',
+        output: { kind: 'character', data: cardFixtures.character },
+      },
+    ]);
+  });
+
   it('streams an error on the tool part for broken character prompts', async () => {
     const result = streamMockReply('Please create a broken character');
     const onError = vi.fn();
@@ -98,11 +117,67 @@ describe('mock chat model', () => {
     );
   });
 
-  it('streams Markdown for rules questions', async () => {
-    const reply = await streamMockReply('What is the rule for grappling?').text;
+  it('streams the SRD passage and one in-character ruling', async () => {
+    const result = streamMockReply(
+      'Can a grappled creature still cast spells?',
+    );
+    const messages = await Array.fromAsync(
+      readUIMessageStream({
+        stream: result.toUIMessageStream(),
+        terminateOnError: true,
+      }),
+    );
+    const parts = messages.at(-1)?.parts ?? [];
+    const card = parts.map(cardFromToolPart).find(Boolean);
 
-    expect(reply).toContain('## Grappling');
-    expect(reply).toMatch(/^- /m);
+    expect(parts.map(part => part.type)).toEqual([
+      'step-start',
+      'tool-lookup_rule',
+      'step-start',
+      'text',
+    ]);
+    expect(card).toMatchObject({
+      ok: true,
+      card: {
+        kind: 'rule',
+        data: {
+          query: 'grappled',
+          passages: [
+            expect.objectContaining({
+              title: 'Grappled [Condition]',
+              text: expect.stringContaining('Your Speed is 0'),
+            }),
+            ...Array.from({ length: 3 }, () => expect.any(Object)),
+          ],
+        },
+      },
+    });
+    expect(await result.text).toBe(
+      "The Grappled condition doesn't stop spellcasting, master; it sets your Speed to 0.",
+    );
+  });
+
+  it('leaves a missing rule to the DM without a card or tool error', async () => {
+    const result = streamMockReply('What is the rule for quuxzork?');
+    const messages = await Array.fromAsync(
+      readUIMessageStream({
+        stream: result.toUIMessageStream(),
+        terminateOnError: true,
+      }),
+    );
+    const parts = messages.at(-1)?.parts ?? [];
+
+    expect(parts).toContainEqual(
+      expect.objectContaining({
+        type: 'tool-lookup_rule',
+        state: 'output-available',
+        output: { found: false, query: 'quuxzork' },
+      }),
+    );
+    expect(parts.every(part => cardFromToolPart(part) === null)).toBe(true);
+    expect(await result.text).toBe(
+      "The SRD doesn't cover that one, master, so any ruling is the DM's call.",
+    );
   });
 
   it.each([exampleMessages[0].message, initCharacterInput])(
@@ -124,11 +199,29 @@ describe('mock chat model', () => {
   });
 
   it('matches the rule preset when followed by a topic', async () => {
-    const reply = await streamMockReply(
+    const steps = await streamMockReply(
       `${exampleMessages[1].message}grappling`,
-    ).text;
+    ).steps;
 
-    expect(reply).toContain('## Grappling');
+    expect(steps[0].toolResults).toMatchObject([
+      {
+        toolName: 'lookup_rule',
+        output: { kind: 'rule', data: { query: 'grappling' } },
+      },
+    ]);
+    expect(steps[1].text).toContain('Grappling');
+  });
+
+  it('prioritizes explicit rule requests over card keywords', async () => {
+    const steps = await streamMockReply('What are the rules for a character?')
+      .steps;
+
+    expect(steps[0].toolCalls).toMatchObject([
+      {
+        toolName: 'lookup_rule',
+        input: { query: 'a character' },
+      },
+    ]);
   });
 
   it('keeps the fallback for prompts without a whole-word match', async () => {

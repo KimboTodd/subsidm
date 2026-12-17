@@ -11,6 +11,8 @@ import { SYSTEM_PROMPT } from '@/lib/ai/prompts';
 import { hasAssistantContent } from '@/lib/ai/reply';
 import { cardTools } from '@/lib/cards/tools';
 import { type Chat } from '@/lib/Chat';
+import { rules } from '@/lib/rules';
+import { rulesTools } from '@/lib/rules/tool';
 import { store } from '@/lib/storage';
 
 export async function POST(req: Request) {
@@ -33,8 +35,8 @@ export async function POST(req: Request) {
     providerOptions: chatProviderOptions,
     system: SYSTEM_PROMPT,
     messages: await convertToModelMessages(messages),
-    tools: cardTools(),
-    stopWhen: stepCountIs(2),
+    tools: { ...cardTools(), ...rulesTools(rules) },
+    stopWhen: stepCountIs(3),
   });
 
   return result.toUIMessageStreamResponse({
