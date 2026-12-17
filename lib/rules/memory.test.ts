@@ -13,9 +13,12 @@ it('stems related word forms consistently', () => {
 });
 
 it('expands a query alias only when all its stemmed tokens are present', () => {
-  expect(tokenizeQuery('Are saves against death possible?')).toEqual(
-    [...new Set([...tokenize('Are saves against death possible?'), ...tokenize('saving throw')])],
-  );
+  expect(tokenizeQuery('Are saves against death possible?')).toEqual([
+    ...new Set([
+      ...tokenize('Are saves against death possible?'),
+      ...tokenize('saving throw'),
+    ]),
+  ]);
   expect(tokenizeQuery('Are saves possible?')).toEqual(
     tokenize('Are saves possible?'),
   );

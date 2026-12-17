@@ -24,7 +24,7 @@ export const corpusFiles = [
 ] as const;
 
 const stopWords = new Set(
-  'a am an and are as at be been by can could did do does for from had has have how i if in is it me my much of on or our should still than that the their them then there these they this to was we were what when where which who why will with would you your'.split(
+  'a am an and are as at be been by can could did do does for from had has have how i if in is it me many my much of on or our should still than that the their them then there these they this to was we were what when where which who why will with would you your'.split(
     ' ',
   ),
 );
@@ -40,13 +40,16 @@ export const queryAliases: readonly (readonly [
   ['hold breath', 'suffocation'],
 ];
 
-export function tokenize(text: string): string[] {
+function tokenizeSurface(text: string): string[] {
   return text
     .toLowerCase()
     .replace(/['’](?:s|m)\b/g, '')
     .split(/[^\p{L}\p{N}]+/u)
-    .filter(term => term && !stopWords.has(term))
-    .map(stemmer);
+    .filter(term => term && !stopWords.has(term));
+}
+
+export function tokenize(text: string): string[] {
+  return tokenizeSurface(text).map(stemmer);
 }
 
 const aliasTerms = queryAliases.map(([phrase, srdTerms]) => ({
@@ -109,12 +112,20 @@ async function buildIndex() {
         id,
         {
           title: new Set(tokenize(searchTitle)),
+          surfaceTitle: new Set(tokenizeSurface(searchTitle)),
           all: new Set(tokenize(`${searchTitle} ${context} ${coverageText}`)),
           isStatBlockTitle: Boolean(statBlockTitle),
         },
       ];
     }),
   );
+  const titleTermFrequency = new Map<string, number>();
+  for (const { title, statBlockTitle } of documents) {
+    const searchTitle = title || statBlockTitle;
+    for (const term of new Set(tokenizeSurface(searchTitle))) {
+      titleTermFrequency.set(term, (titleTermFrequency.get(term) ?? 0) + 1);
+    }
+  }
   const index = new MiniSearch<(typeof documents)[number]>({
     fields: ['title', 'statBlockTitle', 'context', 'text'],
     tokenize,
@@ -129,6 +140,7 @@ async function buildIndex() {
     index,
     passages: new Map(passages.map(passage => [passage.id, passage])),
     termSets,
+    titleTermFrequency,
   };
 }
 
@@ -138,13 +150,15 @@ export function memoryRulesSource(): RulesSource {
   return {
     async search(query, { limit = 4 } = {}) {
       const terms = tokenizeQuery(query);
+      const surfaceTerms = new Set(tokenizeSurface(query));
+      const firstSurfaceTerm = surfaceTerms.values().next().value;
       if (terms.length === 0 || limit <= 0) return [];
 
       corpus ??= buildIndex().catch(error => {
         corpus = undefined;
         throw error;
       });
-      const { index, passages, termSets } = await corpus;
+      const { index, passages, termSets, titleTermFrequency } = await corpus;
       return index
         .search(query, {
           tokenize: () => terms,
@@ -158,7 +172,10 @@ export function memoryRulesSource(): RulesSource {
           const passage = passages.get(id)!;
           const matches = termSets.get(id)!;
           const coverage = terms.every(term => matches.all.has(term)) ? 4 : 1;
-          const topic = matches.title.has(terms[0]) ? 2 : 1;
+          const topic =
+            firstSurfaceTerm && matches.surfaceTitle.has(firstSurfaceTerm)
+              ? 1 + 2 / (titleTermFrequency.get(firstSurfaceTerm) ?? 1)
+              : 1;
           const titleInQuery =
             matches.title.size > 0 &&
             [...matches.title].every(term => terms.includes(term))
