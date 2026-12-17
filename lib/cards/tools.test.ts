@@ -1,17 +1,18 @@
 import { expect, it } from 'vitest';
 
 import { cardFixtures } from './fixtures';
-import { cardTypes, parseCard } from './registry';
+import { parseCard } from './registry';
 import { cardTools } from './tools';
 
-it('has one tool per card kind and returns a valid fixture card', async () => {
+it('offers the five generation tools and no create_rule tool', async () => {
   const tools = cardTools();
+  const kinds = ['character', 'npc', 'names', 'location', 'item'] as const;
 
   expect(Object.keys(tools).sort()).toEqual(
-    cardTypes.map(({ kind }) => `create_${kind}`).sort(),
+    kinds.map(kind => `create_${kind}`).sort(),
   );
 
-  for (const { kind, version } of cardTypes) {
+  for (const kind of kinds) {
     const data = cardFixtures[kind];
     const output = await tools[`create_${kind}`].execute?.(data, {
       toolCallId: 'call-1',
@@ -21,7 +22,7 @@ it('has one tool per card kind and returns a valid fixture card', async () => {
 
     expect(parseCard(output)).toEqual({
       ok: true,
-      card: { kind, version, data },
+      card: { kind, version: 1, data },
     });
   }
 });

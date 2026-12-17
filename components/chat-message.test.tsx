@@ -5,6 +5,7 @@ import { expect, it, vi } from 'vitest';
 import { cardFixtures } from '../lib/cards/fixtures';
 import { itemCard } from '../lib/cards/kinds/item';
 import { cardToText, type Card } from '../lib/cards/registry';
+import { SRD_ATTRIBUTION } from '../lib/rules/attribution';
 
 import { ChatMessage } from './chat-message';
 import { ChatMessageActions } from './chat-message-actions';
@@ -27,6 +28,16 @@ const offer = {
   data: cardFixtures.item,
 } satisfies Card;
 const tool = { type: 'tool-create_item', toolCallId: 'item-call' } as const;
+
+const ruleOffer = {
+  kind: 'rule',
+  version: 1,
+  data: cardFixtures.rule,
+} satisfies Card;
+const lookup = {
+  type: 'tool-lookup_rule',
+  toolCallId: crypto.randomUUID(),
+} as const;
 
 it('renders Markdown and cards in order and passes the offer source to cardActions', () => {
   vi.mocked(ChatMessageActions).mockClear();
@@ -96,4 +107,67 @@ it('renders an in-character tool error and its detail', () => {
 
   expect(html).toContain('Oh, bother.');
   expect(html).toContain('Missing category');
+});
+
+it('renders a rule lookup with attribution in the card and copied message', () => {
+  vi.mocked(ChatMessageActions).mockClear();
+  const message: UIMessage = {
+    id: crypto.randomUUID(),
+    role: 'assistant',
+    parts: [
+      {
+        ...lookup,
+        state: 'output-available',
+        input: { query: 'grappled' },
+        output: ruleOffer,
+      },
+    ],
+  };
+
+  expect(renderToStaticMarkup(<ChatMessage message={message} />)).toContain(
+    'SRD 5.2.1 · CC-BY-4.0',
+  );
+  expect(vi.mocked(ChatMessageActions).mock.calls[0]?.[0].content).toContain(
+    SRD_ATTRIBUTION,
+  );
+});
+
+it('renders a skeleton while the rule lookup is pending', () => {
+  const message: UIMessage = {
+    id: crypto.randomUUID(),
+    role: 'assistant',
+    parts: [
+      { ...lookup, state: 'input-available', input: { query: 'grappled' } },
+    ],
+  };
+
+  expect(renderToStaticMarkup(<ChatMessage message={message} />)).toContain(
+    'still inking this card',
+  );
+});
+
+it('renders neither a card nor a fallback for an empty lookup', () => {
+  const message: UIMessage = {
+    id: crypto.randomUUID(),
+    role: 'assistant',
+    parts: [
+      {
+        ...lookup,
+        state: 'output-available',
+        input: { query: 'unknown' },
+        output: { found: false, query: 'unknown' },
+      },
+      { type: 'text', text: "No rule in the SRD, master. It's the DM's call." },
+    ],
+  };
+  const cardActions = vi.fn(() => <button>Save</button>);
+  const html = renderToStaticMarkup(
+    <ChatMessage message={message} cardActions={cardActions} />,
+  );
+
+  expect(html).toContain('No rule in the SRD, master.');
+  expect(html).not.toMatch(
+    /<article|<details|My ink smudged|Oh, bother|still inking this card/,
+  );
+  expect(cardActions).not.toHaveBeenCalled();
 });

@@ -3,7 +3,7 @@
 ## Flow
 
 1. The DM asks for something ("make me a tavern keeper").
-2. The model calls a `create_<kind>` tool. Its input is that kind's schema, so the SDK validates it.
+2. The model calls a `create_<kind>` tool for generated cards or `lookup_rule` for rules. The SDK validates the tool's input.
 3. The tool output (the **offer**) is stored in the chat message, like any other message part.
 4. Chat renders the offer as a card with a **Save** button.
 5. Save copies the card into the **library**: the server `DocumentStore` when signed in, or localStorage when signed out.
@@ -32,7 +32,8 @@ export interface CardType<K extends string = string, S extends z.ZodType = z.Zod
   label: string                   // 'Character'
   version: number                 // bump when the schema changes
   description: string             // tool description for the model
-  schema: S                       // tool input = stored data
+  createTool?: boolean            // defaults to true
+  schema: S                       // stored data; also the input of create_<kind>
   title(data: z.infer<S>): string // card heading and list label
   toText(data: z.infer<S>): string // plain-text body for copying a card
 }
@@ -53,10 +54,11 @@ export interface SavedCard<D = unknown> extends Card<D> {
 
 `lib/cards/registry.ts`
 ```ts
-export const cardTypes = [characterCard, npcCard, namesCard, locationCard, itemCard] as const
+export const cardTypes = [characterCard, npcCard, namesCard, locationCard, itemCard, ruleCard] as const
 export function getCardType(kind: string): CardType | undefined
 export function parseCard(card: Card): { ok: true; card: Card } | { ok: false; error: string } // never throws
-export function cardFromToolPart(part: UIMessage['parts'][number]): Card | null // only for state 'output-available'
+export function isCardToolPart(part: UIMessage['parts'][number]): part is ToolUIPart
+export function cardFromToolPart(part: UIMessage['parts'][number]): ParsedCard | null // only for state 'output-available'
 ```
 
 `lib/cards/kinds/<kind>.ts`: one file per kind (schema + `CardType`).
@@ -74,7 +76,9 @@ export interface CardLibrary {
 }
 ```
 
-Naming: tool `create_${kind}`, UI message part `tool-create_${kind}`.
+Generation tools use `create_${kind}` and `tool-create_${kind}` message parts.
+`isCardToolPart` also recognizes `tool-lookup_rule`. A lookup with no results
+returns `{ found: false, query }`, which does not render a card or a fallback.
 
 ### Skateboard schemas (2024 terms: species, background)
 
@@ -83,7 +87,8 @@ Naming: tool `create_${kind}`, UI message part `tool-create_${kind}`.
 - **names:** theme, names[{ name, note? }].
 - **location:** name, type, description, senses[], features[], hooks[].
 - **item:** name, category (weapon | armor | gear | consumable | treasure | magic), rarity?, description, properties[], cost?, weight?. Shaped so inventory can reference it later.
-- **rule:** added by the rules-lookup work through the same registry. It's the output of `lookupRule`, not a `create_` tool.
+- **rule:** query and one to four SRD passages with attribution. `lookup_rule`
+  offers it through the same registry and library. It has no `create_rule` tool.
 
 ## Workstreams
 

@@ -8,6 +8,7 @@ export interface CardType<
   label: string;
   version: number;
   description: string;
+  createTool?: boolean;
   schema: S;
   title(data: z.infer<S>): string;
   toText(data: z.infer<S>): string;

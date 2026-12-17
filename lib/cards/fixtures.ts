@@ -55,4 +55,21 @@ export const cardFixtures: { [K in CardKind]: CardData<K> } = {
     cost: '50 gp',
     weight: '1 lb.',
   },
+  rule: {
+    query: 'grappled',
+    passages: [
+      {
+        id: 'rules-glossary/rules-definitions/grappled-condition',
+        title: 'Grappled [Condition]',
+        path: ['Rules Glossary', 'Rules Definitions', 'Grappled [Condition]'],
+        text: "While you have the Grappled condition, you experience the following effects.\n\n_Speed 0._ Your Speed is 0 and can't increase.",
+      },
+      {
+        id: 'rules-glossary/rules-definitions/grappling',
+        title: 'Grappling',
+        path: ['Rules Glossary', 'Rules Definitions', 'Grappling'],
+        text: 'A creature can grapple another creature. Characters typically grapple by using an Unarmed Strike.',
+      },
+    ],
+  },
 };

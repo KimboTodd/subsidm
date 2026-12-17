@@ -11,6 +11,7 @@ import { createBrowserCardLibrary } from './browser-library';
 import { cardFixtures } from './fixtures';
 import { itemCard } from './kinds/item';
 import { npcCard } from './kinds/npc';
+import { ruleCard } from './kinds/rule';
 import type { CardId, CardLibrary, CardSource } from './library';
 import type { Card } from './registry';
 import { createStoreCardLibrary } from './store-library';
@@ -25,6 +26,12 @@ const npc = {
   kind: npcCard.kind,
   version: npcCard.version,
   data: cardFixtures.npc,
+} satisfies Card;
+
+const rule = {
+  kind: ruleCard.kind,
+  version: ruleCard.version,
+  data: cardFixtures.rule,
 } satisfies Card;
 
 const source: CardSource = {
@@ -72,6 +79,17 @@ describe.each([
     const saved = await library.save(item, source);
 
     expect(saved).toMatchObject({ ...item, source });
+    expect(await create().list()).toEqual([saved]);
+  });
+
+  it('round-trips a saved rule card through a new library instance', async () => {
+    const saved = await library.save(rule, source);
+
+    expect(saved).toMatchObject({
+      ...rule,
+      title: 'Grappled [Condition]',
+      source,
+    });
     expect(await create().list()).toEqual([saved]);
   });
 
