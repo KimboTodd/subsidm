@@ -33,6 +33,30 @@ describe('hasAssistantContent', () => {
       expected: true,
     },
     {
+      label: 'only a rule card',
+      role: 'assistant',
+      part: {
+        type: 'tool-lookup_rule',
+        toolCallId: crypto.randomUUID(),
+        state: 'output-available',
+        input: { query: 'grappled' },
+        output: { kind: 'rule', version: 1, data: cardFixtures.rule },
+      },
+      expected: true,
+    },
+    {
+      label: 'only an empty rules lookup',
+      role: 'assistant',
+      part: {
+        type: 'tool-lookup_rule',
+        toolCallId: crypto.randomUUID(),
+        state: 'output-available',
+        input: { query: 'unknown' },
+        output: { found: false, query: 'unknown' },
+      },
+      expected: false,
+    },
+    {
       label: 'blank assistant text',
       role: 'assistant',
       part: { type: 'text', text: ' \n\t' },

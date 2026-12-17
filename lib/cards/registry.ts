@@ -1,4 +1,4 @@
-import type { UIMessage } from 'ai';
+import type { ToolUIPart, UIMessage } from 'ai';
 import { z } from 'zod';
 
 import { characterCard } from './kinds/character';
@@ -6,6 +6,7 @@ import { itemCard } from './kinds/item';
 import { locationCard } from './kinds/location';
 import { namesCard } from './kinds/names';
 import { npcCard } from './kinds/npc';
+import { ruleCard } from './kinds/rule';
 
 export const cardTypes = [
   characterCard,
@@ -13,6 +14,7 @@ export const cardTypes = [
   namesCard,
   locationCard,
   itemCard,
+  ruleCard,
 ] as const;
 
 type AnyCardType = (typeof cardTypes)[number];
@@ -34,7 +36,17 @@ export type ParsedCard =
       raw: unknown;
     };
 
-export const CARD_TOOL_PREFIX = 'create_';
+const CARD_TOOL_PREFIX = 'create_';
+export const LOOKUP_RULE_TOOL_NAME = 'lookup_rule';
+
+export function isCardToolPart(
+  part: UIMessage['parts'][number],
+): part is ToolUIPart {
+  return (
+    part.type.startsWith(`tool-${CARD_TOOL_PREFIX}`) ||
+    part.type === `tool-${LOOKUP_RULE_TOOL_NAME}`
+  );
+}
 
 export function cardToolName(kind: CardKind): `create_${CardKind}` {
   return `${CARD_TOOL_PREFIX}${kind}` as `create_${CardKind}`;
@@ -104,13 +116,22 @@ export function parseCard(raw: unknown): ParsedCard {
 export function cardFromToolPart(
   part: UIMessage['parts'][number],
 ): ParsedCard | null {
-  if (!part.type.startsWith(`tool-${CARD_TOOL_PREFIX}`)) {
+  if (!isCardToolPart(part) || part.state !== 'output-available') {
     return null;
   }
 
-  if (!('state' in part) || part.state !== 'output-available') {
+  const output = part.output;
+  if (
+    part.type === `tool-${LOOKUP_RULE_TOOL_NAME}` &&
+    typeof output === 'object' &&
+    output !== null &&
+    'found' in output &&
+    output.found === false &&
+    'query' in output &&
+    typeof output.query === 'string'
+  ) {
     return null;
   }
 
-  return parseCard(part.output);
+  return parseCard(output);
 }

@@ -13,6 +13,7 @@ import { ItemCard } from './item-card';
 import { LocationCard } from './location-card';
 import { NamesCard } from './names-card';
 import { NpcCard } from './npc-card';
+import { RuleCard } from './rule-card';
 
 const renderers: { [K in CardKind]: ComponentType<{ data: CardData<K> }> } = {
   character: CharacterCard,
@@ -20,6 +21,7 @@ const renderers: { [K in CardKind]: ComponentType<{ data: CardData<K> }> } = {
   names: NamesCard,
   location: LocationCard,
   item: ItemCard,
+  rule: RuleCard,
 };
 
 function CardFrame<K extends CardKind>({

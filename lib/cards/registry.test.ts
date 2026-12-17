@@ -1,6 +1,7 @@
 import type { UIMessage } from 'ai';
 import { describe, expect, it } from 'vitest';
 
+import { SRD_ATTRIBUTION } from '../rules/attribution';
 import { cardFixtures } from './fixtures';
 import { characterCard } from './kinds/character';
 import { itemCard } from './kinds/item';
@@ -11,6 +12,7 @@ import {
   cardFromToolPart,
   cardToText,
   cardTypes,
+  isCardToolPart,
   parseCard,
   type Card,
 } from './registry';
@@ -99,7 +101,7 @@ describe('card registry', () => {
 
   it('ignores a non-card tool part', () => {
     const part = {
-      type: 'tool-lookup_rule',
+      type: 'tool-roll_dice',
       toolCallId: 'call-2',
       state: 'output-available',
       input: {},
@@ -107,6 +109,37 @@ describe('card registry', () => {
     } satisfies UIMessage['parts'][number];
 
     expect(cardFromToolPart(part)).toBeNull();
+  });
+
+  it('parses an available rules lookup output', () => {
+    const output = {
+      kind: 'rule',
+      version: 1,
+      data: cardFixtures.rule,
+    } satisfies Card;
+    const part = {
+      type: 'tool-lookup_rule',
+      toolCallId: crypto.randomUUID(),
+      state: 'output-available',
+      input: { query: 'grappled' },
+      output,
+    } satisfies UIMessage['parts'][number];
+
+    expect(isCardToolPart(part)).toBe(true);
+    expect(cardFromToolPart(part)).toEqual({ ok: true, card: output });
+  });
+
+  it.each([0, 5])('rejects rule cards with %i passages', count => {
+    expect(
+      parseCard({
+        kind: 'rule',
+        version: 1,
+        data: {
+          ...cardFixtures.rule,
+          passages: Array(count).fill(cardFixtures.rule.passages[0]),
+        },
+      }),
+    ).toMatchObject({ ok: false, reason: 'invalid' });
   });
 
   it('provides a non-empty title for every kind', () => {
@@ -124,6 +157,7 @@ describe('card registry', () => {
       names: '- Reedmere — A quiet settlement among marsh reeds.',
       location: 'Tavern common room',
       item: 'weapon · uncommon',
+      rule: SRD_ATTRIBUTION,
     };
 
     for (const cardType of cardTypes) {

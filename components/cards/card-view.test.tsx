@@ -19,6 +19,7 @@ it.each([
   ],
   ['location', 'The Lantern Room', 'Rain taps on the roof.'],
   ['item', 'Emberglass Dagger', '50 gp'],
+  ['rule', 'Grappled [Condition]', '<em>Speed 0.</em>'],
 ] as const)('renders the %s fixture', (kind, title, field) => {
   const result = parseCard({
     kind,
@@ -31,6 +32,40 @@ it.each([
 
   expect(html).toContain(`>${title}</h3>`);
   expect(html).toContain(field);
+});
+
+it('renders the rule path, safely renders SRD tables, and collapses related passages', () => {
+  const result = parseCard({
+    kind: 'rule',
+    version: 1,
+    data: {
+      ...cardFixtures.rule,
+      passages: [
+        ...cardFixtures.rule.passages,
+        {
+          id: 'playing-the-game/combat/cover',
+          title: 'Cover',
+          path: ['Playing the Game', 'Combat', 'Cover'],
+          text: '<table><tbody><tr><td>Half</td><td>+2 bonus to AC and Dexterity saving throws</td></tr></tbody></table>\n\n<script>unsafe()</script>',
+        },
+      ],
+    },
+  });
+  if (!result.ok) throw new Error('Expected a valid fixture');
+  const html = renderToStaticMarkup(<CardView card={result.card} />);
+
+  expect(html).toContain(
+    'Rules Glossary › Rules Definitions › Grappled [Condition]',
+  );
+  expect(html).toMatch(
+    /<em>Speed 0\.<\/em>[\s\S]*<details[^>]*><summary[^>]*>Grappling<\/summary>/,
+  );
+  expect(html).not.toMatch(/<details[^>]*\bopen\b/);
+  expect(html).toContain('<table><tbody><tr><td>Half</td>');
+  expect(html).not.toContain('unsafe()');
+  expect(html).toContain(
+    'href="https://www.dndbeyond.com/srd">SRD 5.2.1 · CC-BY-4.0</a>',
+  );
 });
 
 it.each([

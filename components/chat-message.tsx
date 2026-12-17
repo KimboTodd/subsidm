@@ -3,9 +3,9 @@ import type { ReactNode } from 'react';
 import remarkGfm from 'remark-gfm';
 
 import {
-  CARD_TOOL_PREFIX,
   cardFromToolPart,
   cardToText,
+  isCardToolPart,
   type Card,
 } from '../lib/cards/registry';
 import { cn } from '../lib/utils';
@@ -47,10 +47,7 @@ export function ChatMessage({
       continue;
     }
 
-    if (
-      !part.type.startsWith(`tool-${CARD_TOOL_PREFIX}`) ||
-      !('toolCallId' in part)
-    ) {
+    if (!isCardToolPart(part)) {
       continue;
     }
 
