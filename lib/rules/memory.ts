@@ -23,7 +23,7 @@ export const corpusFiles = [
 ] as const;
 
 const stopWords = new Set(
-  'a am an and are as at be been by can could did do does for from had has have how i if in is it me my of on or our should still than that the their them then there these they this to was we were what when where which who why will with would you your'.split(
+  'a am an and are as at be been by can could did do does for from had has have how i if in is it me my much of on or our should still than that the their them then there these they this to was we were what when where which who why will with would you your'.split(
     ' ',
   ),
 );

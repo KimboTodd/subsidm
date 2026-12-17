@@ -100,6 +100,7 @@ const goldenQueries = [
     'magic-items/magic-items-a-z/bag-of-holding',
   ],
   ['How far can I throw a net?', 'equipment/adventuring-gear/net-1-gp'],
+  ['How much does a net cost?', 'equipment/adventuring-gear/net-1-gp'],
   [
     'What can an adult black dragon do?',
     'monsters-A-Z/black-dragons/adult-black-dragon',
