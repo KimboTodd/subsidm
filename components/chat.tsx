@@ -4,7 +4,7 @@ import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport, type UIMessage } from 'ai';
 import { useMemo, useState } from 'react';
 
-import { cn, nanoid } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 import { ChatList } from '@/components/chat-list';
 import { ChatPanel } from '@/components/chat-panel';
 import { EmptyScreen } from '@/components/empty-screen';
@@ -34,7 +34,7 @@ export function Chat({
   initialInput,
   className,
 }: ChatProps) {
-  const [chatId] = useState(() => id ?? nanoid());
+  const [chatId] = useState(() => id ?? crypto.randomUUID());
   const [previewToken, setPreviewToken] = useLocalStorage<string | null>(
     'ai-token',
     null,

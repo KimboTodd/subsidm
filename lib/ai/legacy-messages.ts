@@ -1,7 +1,5 @@
 import { type UIMessage } from 'ai';
 
-import { nanoid } from '../utils';
-
 export function toUIMessages(messages: unknown[]): UIMessage[] {
   return messages.flatMap(message => {
     if (!message || typeof message !== 'object') {
@@ -24,7 +22,10 @@ export function toUIMessages(messages: unknown[]): UIMessage[] {
 
     return [
       {
-        id: typeof storedMessage.id === 'string' ? storedMessage.id : nanoid(),
+        id:
+          typeof storedMessage.id === 'string'
+            ? storedMessage.id
+            : crypto.randomUUID(),
         role: storedMessage.role as UIMessage['role'],
         parts: [
           {
