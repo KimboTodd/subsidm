@@ -5,6 +5,7 @@ import remarkGfm from 'remark-gfm';
 import {
   CARD_TOOL_PREFIX,
   cardFromToolPart,
+  cardToText,
   type Card,
 } from '../lib/cards/registry';
 import { cn } from '../lib/utils';
@@ -30,11 +31,13 @@ export function ChatMessage({
   ...props
 }: ChatMessageProps) {
   const blocks: ReactNode[] = [];
+  const copyPieces: string[] = [];
   let text = '';
 
   function flushText() {
     if (!text) return;
     blocks.push(<MessageMarkdown key={blocks.length} content={text} />);
+    copyPieces.push(text);
     text = '';
   }
 
@@ -55,6 +58,8 @@ export function ChatMessage({
     let cardBlock: ReactNode;
 
     if (result?.ok) {
+      flushText();
+      copyPieces.push(cardToText(result.card));
       cardBlock = (
         <CardView
           key={part.toolCallId}
@@ -103,7 +108,7 @@ export function ChatMessage({
       </div>
       <div className="ml-4 flex-1 space-y-2 overflow-hidden px-1">
         {blocks}
-        <ChatMessageActions message={message} />
+        <ChatMessageActions content={copyPieces.join('\n\n')} />
       </div>
     </div>
   );

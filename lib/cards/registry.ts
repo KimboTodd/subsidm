@@ -51,7 +51,8 @@ export function cardToText(card: Card): string {
   }
 
   const title = cardType.title(card.data as never);
-  return `**${cardType.label}: ${title}**\n\n${cardType.toText(card.data as never)}`;
+  const body = cardType.toText(card.data as never);
+  return `**${cardType.label}: ${title}**\n\n${body}`;
 }
 
 export function parseCard(raw: unknown): ParsedCard {
