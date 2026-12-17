@@ -83,6 +83,19 @@ describe('mock chat model', () => {
     await expectMockCard(`Make me a ${keyword}.`, kind);
   });
 
+  it('streams a character card for a grappling-themed character request', async () => {
+    const steps = await streamMockReply(
+      'make me a character who loves grappling',
+    ).steps;
+
+    expect(steps[0].toolResults).toMatchObject([
+      {
+        toolName: 'create_character',
+        output: { kind: 'character', data: cardFixtures.character },
+      },
+    ]);
+  });
+
   it('streams an error on the tool part for broken character prompts', async () => {
     const result = streamMockReply('Please create a broken character');
     const onError = vi.fn();
@@ -140,7 +153,7 @@ describe('mock chat model', () => {
       },
     });
     expect(await result.text).toBe(
-      'Yes, master: the Grappled condition does not prevent spellcasting.',
+      "The Grappled condition doesn't stop spellcasting, master; it sets your Speed to 0.",
     );
   });
 
@@ -197,6 +210,18 @@ describe('mock chat model', () => {
       },
     ]);
     expect(steps[1].text).toContain('Grappling');
+  });
+
+  it('prioritizes explicit rule requests over card keywords', async () => {
+    const steps = await streamMockReply('What are the rules for a character?')
+      .steps;
+
+    expect(steps[0].toolCalls).toMatchObject([
+      {
+        toolName: 'lookup_rule',
+        input: { query: 'a character' },
+      },
+    ]);
   });
 
   it('keeps the fallback for prompts without a whole-word match', async () => {

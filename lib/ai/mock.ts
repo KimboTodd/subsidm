@@ -16,16 +16,23 @@ const cardKeywords: ReadonlyArray<[CardKind, RegExp]> = [
   ['item', /\b(item|weapon|armor|loot|treasure|potion)\b/i],
 ];
 
-function rulesQuery(input: string): string | undefined {
-  if (/\bgrappled\b/i.test(input)) return 'grappled';
-  if (/\bgrappl(?:e|es|ing)\b/i.test(input)) return 'grappling';
-  return /\brules?\b/i.test(input)
-    ? input
+function rulesQuery(
+  input: string,
+  hasCardKeyword: boolean,
+): string | undefined {
+  if (/\brules?\b/i.test(input)) {
+    return (
+      input
         .replace(/^.*?\brules?\b\s*(?:for\b)?[\s:]*/i, '')
         .trim()
         .replace(/[.!?]+$/, '')
         .slice(0, 80) || 'rules'
-    : undefined;
+    );
+  }
+  if (hasCardKeyword) return undefined;
+  if (/\bgrappled\b/i.test(input)) return 'grappled';
+  if (/\bgrappl(?:e|es|ing)\b/i.test(input)) return 'grappling';
+  return undefined;
 }
 
 const fallbackReply =
@@ -74,13 +81,17 @@ export function createMockProvider() {
             )
             .findLast(part => part.type === 'tool-result');
           const broken = !toolResult && /\bbroken\b/i.test(input);
-          const query = !toolResult && !broken ? rulesQuery(input) : undefined;
+          const matchedCardKind = cardKeywords.find(([, keyword]) =>
+            keyword.test(input),
+          )?.[0];
+          const ruleQuery = rulesQuery(input, matchedCardKind !== undefined);
+          const query = !toolResult && !broken ? ruleQuery : undefined;
           const kind =
             toolResult || query
               ? undefined
               : broken
                 ? 'character'
-                : cardKeywords.find(([, keyword]) => keyword.test(input))?.[0];
+                : matchedCardKind;
           let reply = toolResult
             ? 'Behold, fresh from my quill.'
             : fallbackReply;
@@ -97,10 +108,10 @@ export function createMockProvider() {
             ) {
               reply =
                 "The SRD doesn't cover that one, master, so any ruling is the DM's call.";
-            } else if (rulesQuery(input) === 'grappled') {
+            } else if (ruleQuery === 'grappled') {
               reply =
-                'Yes, master: the Grappled condition does not prevent spellcasting.';
-            } else if (rulesQuery(input) === 'grappling') {
+                "The Grappled condition doesn't stop spellcasting, master; it sets your Speed to 0.";
+            } else if (ruleQuery === 'grappling') {
               reply =
                 'Under Grappling, master, an Unarmed Strike can give the target the Grappled condition.';
             } else {
