@@ -28,6 +28,9 @@ const stopWords = new Set(
   ),
 );
 
+const statBlockSizeLine =
+  /^_(?:Tiny|Small|Medium|Large|Huge|Gargantuan)\b[^_]*_\s*$/;
+
 export const queryAliases: readonly (readonly [
   phrase: string,
   srdTerms: string,
@@ -80,25 +83,39 @@ async function buildIndex() {
       ),
     )
   ).flat();
-  const documents = passages.map(passage => ({
-    ...passage,
-    context: passage.path.slice(2, -1).join(' '),
-    text: searchText(passage.text),
-  }));
+  const documents = passages.map(passage => {
+    const firstLine = passage.text
+      .split(/\r?\n/)
+      .find(line => line.trim())
+      ?.trim();
+    const statBlockTitle =
+      firstLine && statBlockSizeLine.test(firstLine) ? passage.title : '';
+
+    return {
+      ...passage,
+      title: statBlockTitle ? '' : passage.title,
+      statBlockTitle,
+      context: passage.path.slice(2, -1).join(' '),
+      text: searchText(passage.text),
+    };
+  });
   const termSets = new Map(
-    documents.map(({ id, title, context, text }) => [
-      id,
-      {
-        title: new Set(tokenize(title)),
-        all: new Set(tokenize(`${title} ${context} ${text}`)),
-      },
-    ]),
+    documents.map(({ id, title, statBlockTitle, context, text }) => {
+      const searchTitle = title || statBlockTitle;
+      return [
+        id,
+        {
+          title: new Set(tokenize(searchTitle)),
+          all: new Set(tokenize(`${searchTitle} ${context} ${text}`)),
+        },
+      ];
+    }),
   );
   const index = new MiniSearch<(typeof documents)[number]>({
-    fields: ['title', 'context', 'text'],
+    fields: ['title', 'statBlockTitle', 'context', 'text'],
     tokenize,
     searchOptions: {
-      boost: { title: 8, context: 2 },
+      boost: { title: 8, statBlockTitle: 2, context: 2 },
       prefix: term => term.length >= 5,
       fuzzy: term => (term.length >= 5 ? 0.2 : false),
     },
