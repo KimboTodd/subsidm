@@ -5,7 +5,9 @@ import { tokenize, tokenizeQuery } from './memory';
 
 it('stems inflections without stripping short words or double s', () => {
   expect(
-    tokenize('throws saves boxes gas miss drops dropping running saving'),
+    tokenize(
+      'throws saves boxes gas miss drops dropping hitting falling missing running saving',
+    ),
   ).toEqual([
     'throw',
     'save',
@@ -14,6 +16,9 @@ it('stems inflections without stripping short words or double s', () => {
     'miss',
     'drop',
     'drop',
+    'hit',
+    'fall',
+    'miss',
     'run',
     'saving',
   ]);
@@ -85,6 +90,7 @@ const goldenQueries = [
     'rules-glossary/rules-definitions/unarmed-strike',
   ],
   ['Can Magic Missile miss?', 'spells/spell-descriptions/magic-missile'],
+  ['What does the Blur spell do?', 'spells/spell-descriptions/blur'],
   [
     "Does Counterspell expend the target's slot?",
     'spells/spell-descriptions/counterspell',
@@ -95,6 +101,7 @@ const goldenQueries = [
     'magic-items/magic-items-a-z/bag-of-holding',
   ],
   ['How far can I throw a net?', 'equipment/adventuring-gear/net-1-gp'],
+  ['How much does a net cost?', 'equipment/adventuring-gear/net-1-gp'],
   [
     'What can an adult black dragon do?',
     'monsters-A-Z/black-dragons/adult-black-dragon',
@@ -131,6 +138,10 @@ const goldenQueries = [
   [
     'What happens if damage drops me to 0 hit points?',
     'playing-the-game/damage-and-healing/dropping-to-0-hit-points',
+  ],
+  [
+    'How much fall damage do I take?',
+    'rules-glossary/rules-definitions/falling-hazard',
   ],
   [
     'Do I have advantage on my first attack roll?',

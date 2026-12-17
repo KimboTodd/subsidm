@@ -23,7 +23,7 @@ export const corpusFiles = [
 ] as const;
 
 const stopWords = new Set(
-  'a am an and are as at be been by can could did do does for from had has have how i if in is it me my of on or our should still than that the their them then there these they this to was we were what when where which who why will with would you your'.split(
+  'a am an and are as at be been by can could did do does for from had has have how i if in is it me my much of on or our should still than that the their them then there these they this to was we were what when where which who why will with would you your'.split(
     ' ',
   ),
 );
@@ -53,7 +53,9 @@ export function tokenize(text: string): string[] {
       if (singular.endsWith('ing')) {
         const root = singular.slice(0, -3);
         if (root.length > 3) {
-          return root.at(-1) === root.at(-2) ? root.slice(0, -1) : root;
+          return /([a-z])\1$/.test(root) && !/[lsz]$/.test(root)
+            ? root.slice(0, -1)
+            : root;
         }
       }
       return singular;
@@ -180,9 +182,15 @@ export function memoryRulesSource(): RulesSource {
             [...matches.title].every(term => terms.includes(term))
               ? 1.5
               : 1;
+          const descriptiveTitle =
+            matches.title.size > 0 &&
+            [...matches.title].every(term => terms.includes(term)) &&
+            matches.title.size >= terms.length / 2
+              ? 3
+              : fullTitle;
           const titleScore = matches.isStatBlockTitle
             ? titleInQuery
-            : fullTitle;
+            : descriptiveTitle;
           return { passage, score: score * coverage * topic * titleScore };
         })
         .sort((a, b) => b.score - a.score)
