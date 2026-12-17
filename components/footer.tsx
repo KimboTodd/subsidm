@@ -2,6 +2,7 @@ import React from 'react';
 
 import { cn } from '@/lib/utils';
 import { ExternalLink } from '@/components/external-link';
+import { SRD_URL } from '@/lib/rules/attribution';
 
 export function FooterText({ className, ...props }: React.ComponentProps<'p'>) {
   return (
@@ -17,7 +18,8 @@ export function FooterText({ className, ...props }: React.ComponentProps<'p'>) {
       <ExternalLink href="https://vercel.com/storage/kv">
         Vercel KV
       </ExternalLink>
-      .
+      . Rules from the{' '}
+      <ExternalLink href={SRD_URL}>SRD 5.2.1 · CC-BY-4.0</ExternalLink>.
     </p>
   );
 }

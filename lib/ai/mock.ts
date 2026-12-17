@@ -1,8 +1,12 @@
-import { customProvider, generateId, simulateReadableStream } from 'ai';
+import { customProvider, simulateReadableStream } from 'ai';
 import { MockLanguageModelV4 } from 'ai/test';
 
 import { cardFixtures } from '../cards/fixtures';
-import { cardToolName, type CardKind } from '../cards/registry';
+import {
+  cardToolName,
+  LOOKUP_RULE_TOOL_NAME,
+  type CardKind,
+} from '../cards/registry';
 
 const cardKeywords: ReadonlyArray<[CardKind, RegExp]> = [
   ['character', /\bcharacter\b/i],
@@ -12,26 +16,20 @@ const cardKeywords: ReadonlyArray<[CardKind, RegExp]> = [
   ['item', /\b(item|weapon|armor|loot|treasure|potion)\b/i],
 ];
 
-const rulesKeyword = /\brules?\b/i;
-
-function replyForPrompt(input: string) {
-  if (rulesKeyword.test(input)) {
-    return [
-      '## Grappling',
-      '',
-      '- Make a Strength (Athletics) check opposed by the target’s Athletics or Acrobatics.',
-      '- On a success, the target is `grappled` and its speed becomes 0.',
-    ].join('\n');
-  }
-
-  return [
-    'The old road winds beneath a canopy of black pines.',
-    '',
-    '```text',
-    'North gate: 80 ft',
-    '```',
-  ].join('\n');
+function rulesQuery(input: string): string | undefined {
+  if (/\bgrappled\b/i.test(input)) return 'grappled';
+  if (/\bgrappl(?:e|es|ing)\b/i.test(input)) return 'grappling';
+  return /\brules?\b/i.test(input)
+    ? input
+        .replace(/^.*?\brules?\b\s*(?:for\b)?[\s:]*/i, '')
+        .trim()
+        .replace(/[.!?]+$/, '')
+        .slice(0, 80) || 'rules'
+    : undefined;
 }
+
+const fallbackReply =
+  'The old road winds beneath a canopy of black pines.\n\n```text\nNorth gate: 80 ft\n```';
 
 function abortableDelay(ms: number | null, signal?: AbortSignal) {
   return new Promise<void>((resolve, reject) => {
@@ -69,37 +67,68 @@ export function createMockProvider() {
                   .flatMap(part => (part.type === 'text' ? [part.text] : []))
                   .join('')
               : '';
-          const hasToolResult = prompt
+          const toolResult = prompt
             .slice(lastUserIndex + 1)
-            .some(
-              message =>
-                message.role === 'tool' &&
-                message.content.some(part => part.type === 'tool-result'),
-            );
-          const broken = !hasToolResult && /\bbroken\b/i.test(input);
-          const kind = hasToolResult
-            ? undefined
-            : broken
-              ? 'character'
-              : rulesKeyword.test(input)
-                ? undefined
+            .flatMap(message =>
+              message.role === 'tool' ? message.content : [],
+            )
+            .findLast(part => part.type === 'tool-result');
+          const broken = !toolResult && /\bbroken\b/i.test(input);
+          const query = !toolResult && !broken ? rulesQuery(input) : undefined;
+          const kind =
+            toolResult || query
+              ? undefined
+              : broken
+                ? 'character'
                 : cardKeywords.find(([, keyword]) => keyword.test(input))?.[0];
-          const reply = hasToolResult
+          let reply = toolResult
             ? 'Behold, fresh from my quill.'
-            : replyForPrompt(input);
-          const wordChunks = kind ? [] : (reply.match(/\S+\s*/g) ?? [reply]);
+            : fallbackReply;
+          if (toolResult?.toolName === LOOKUP_RULE_TOOL_NAME) {
+            const output =
+              toolResult.output.type === 'json'
+                ? toolResult.output.value
+                : null;
+            if (
+              output &&
+              typeof output === 'object' &&
+              'found' in output &&
+              output.found === false
+            ) {
+              reply =
+                "The SRD doesn't cover that one, master, so any ruling is the DM's call.";
+            } else if (rulesQuery(input) === 'grappled') {
+              reply =
+                'Yes, master: the Grappled condition does not prevent spellcasting.';
+            } else if (rulesQuery(input) === 'grappling') {
+              reply =
+                'Under Grappling, master, an Unarmed Strike can give the target the Grappled condition.';
+            } else {
+              reply =
+                "The SRD passage is before you, master; any ruling it doesn't settle is the DM's call.";
+            }
+          }
+          const toolCall = query
+            ? { toolName: LOOKUP_RULE_TOOL_NAME, input: { query } }
+            : kind
+              ? {
+                  toolName: cardToolName(kind),
+                  input: broken
+                    ? { ...cardFixtures.character, level: 0 }
+                    : cardFixtures[kind],
+                }
+              : undefined;
+          const wordChunks = toolCall
+            ? []
+            : (reply.match(/\S+\s*/g) ?? [reply]);
           const chunks = [
-            ...(kind
+            ...(toolCall
               ? [
                   {
                     type: 'tool-call' as const,
-                    toolCallId: generateId(),
-                    toolName: cardToolName(kind),
-                    input: JSON.stringify(
-                      broken
-                        ? { ...cardFixtures.character, level: 0 }
-                        : cardFixtures[kind],
-                    ),
+                    toolCallId: crypto.randomUUID(),
+                    toolName: toolCall.toolName,
+                    input: JSON.stringify(toolCall.input),
                   },
                 ]
               : [
@@ -114,7 +143,7 @@ export function createMockProvider() {
             {
               type: 'finish' as const,
               finishReason: {
-                unified: kind ? ('tool-calls' as const) : ('stop' as const),
+                unified: toolCall ? ('tool-calls' as const) : ('stop' as const),
                 raw: undefined,
               },
               usage: {
