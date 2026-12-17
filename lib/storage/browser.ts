@@ -3,7 +3,7 @@ import { type Character } from '@/lib/Character';
 export function saveLocalCharacter(character: Character) {
   const characters = JSON.parse(localStorage.getItem('characters') || '[]');
   const characterIndex = characters.findIndex(
-    (storedCharacter: Character) => storedCharacter.id === character.id
+    (storedCharacter: Character) => storedCharacter.id === character.id,
   );
 
   if (characterIndex === -1) {

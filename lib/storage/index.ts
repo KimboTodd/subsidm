@@ -13,7 +13,7 @@ const globalForStorage = globalThis as typeof globalThis & {
 
 if (!hasRedisConfig && !globalForStorage.__subsidmWarnedAboutMemoryStore) {
   console.warn(
-    'Upstash Redis is not configured; using in-memory storage. Data will not persist.'
+    'Upstash Redis is not configured; using in-memory storage. Data will not persist.',
   );
   globalForStorage.__subsidmWarnedAboutMemoryStore = true;
 }

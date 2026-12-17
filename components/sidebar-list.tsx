@@ -23,7 +23,7 @@ export async function SidebarList({ userId }: SidebarListProps) {
                     shareChat={shareChat}
                   />
                 </SidebarItem>
-              )
+              ),
           )}
         </div>
       ) : (

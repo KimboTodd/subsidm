@@ -1,6 +1,10 @@
 import { Redis } from '@upstash/redis';
 
-import { type Collection, type DocumentStore, type StoredDocument } from './types';
+import {
+  type Collection,
+  type DocumentStore,
+  type StoredDocument,
+} from './types';
 
 function documentKey(collection: Collection, id: string) {
   return `${collection}:${id}`;
@@ -11,7 +15,7 @@ function userIndexKey(collection: Collection, userId: string) {
 }
 
 function normalizeDocument<T extends StoredDocument>(
-  document: Record<string, unknown> | null
+  document: Record<string, unknown> | null,
 ): T | null {
   if (!document) {
     return null;
@@ -25,8 +29,7 @@ function normalizeDocument<T extends StoredDocument>(
 }
 
 export function createUpstashStore(): DocumentStore {
-  const url =
-    process.env.UPSTASH_REDIS_REST_URL ?? process.env.KV_REST_API_URL;
+  const url = process.env.UPSTASH_REDIS_REST_URL ?? process.env.KV_REST_API_URL;
   const token =
     process.env.UPSTASH_REDIS_REST_TOKEN ?? process.env.KV_REST_API_TOKEN;
 
@@ -39,7 +42,7 @@ export function createUpstashStore(): DocumentStore {
   return {
     async get<T extends StoredDocument>(collection: Collection, id: string) {
       const document = await redis.hgetall<Record<string, unknown>>(
-        documentKey(collection, id)
+        documentKey(collection, id),
       );
 
       return normalizeDocument<T>(document);
@@ -59,17 +62,17 @@ export function createUpstashStore(): DocumentStore {
     async update<T extends StoredDocument>(
       collection: Collection,
       id: string,
-      patch: Partial<T>
+      patch: Partial<T>,
     ) {
       await redis.hset(
         documentKey(collection, id),
-        patch as Record<string, unknown>
+        patch as Record<string, unknown>,
       );
     },
 
     async listByUser<T extends StoredDocument>(
       collection: Collection,
-      userId: string
+      userId: string,
     ) {
       const indexKey = userIndexKey(collection, userId);
       const keys = await redis.zrange<string[]>(indexKey, 0, -1, {
@@ -81,15 +84,16 @@ export function createUpstashStore(): DocumentStore {
         pipeline.hgetall(key);
       }
 
-      const documents = (await pipeline.exec()) as Array<
-        Record<string, unknown> | null
-      >;
+      const documents = (await pipeline.exec()) as Array<Record<
+        string,
+        unknown
+      > | null>;
 
       return documents
         .map(document => normalizeDocument<T>(document))
         .filter(
           (document): document is T =>
-            document !== null && String(document.userId) === String(userId)
+            document !== null && String(document.userId) === String(userId),
         );
     },
 

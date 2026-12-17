@@ -61,7 +61,7 @@ describe('createUpstashStore', () => {
     const store = createUpstashStore();
 
     await expect(
-      store.listByUser<TestDocument>('chat', '12345')
+      store.listByUser<TestDocument>('chat', '12345'),
     ).resolves.toEqual([
       {
         id: 'c1',

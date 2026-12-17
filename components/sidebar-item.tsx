@@ -26,7 +26,7 @@ export function SidebarItem({ chat, children }: SidebarItemProps) {
 
   return (
     <div className="relative">
-      <div className="absolute left-2 top-1 flex h-6 w-6 items-center justify-center">
+      <div className="absolute top-1 left-2 flex size-6 items-center justify-center">
         {chat.sharePath ? (
           <Tooltip delayDuration={1000}>
             <TooltipTrigger
@@ -45,18 +45,18 @@ export function SidebarItem({ chat, children }: SidebarItemProps) {
         href={chat.path}
         className={cn(
           buttonVariants({ variant: 'ghost' }),
-          'group w-full pl-8 pr-16',
-          isActive && 'bg-accent'
+          'group w-full pr-16 pl-8',
+          isActive && 'bg-accent',
         )}
       >
         <div
-          className="relative max-h-5 flex-1 select-none overflow-hidden text-ellipsis break-all"
+          className="relative max-h-5 flex-1 overflow-hidden break-all text-ellipsis select-none"
           title={chat.title}
         >
           <span className="whitespace-nowrap">{chat.title}</span>
         </div>
       </Link>
-      {isActive && <div className="absolute right-2 top-1">{children}</div>}
+      {isActive && <div className="absolute top-1 right-2">{children}</div>}
     </div>
   );
 }

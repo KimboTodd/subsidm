@@ -25,7 +25,7 @@ describe('createMemoryStore', () => {
     await store.put('chat', document);
 
     await expect(store.get<TestDocument>('chat', document.id)).resolves.toEqual(
-      document
+      document,
     );
   });
 
@@ -51,8 +51,9 @@ describe('createMemoryStore', () => {
       title: 'Other',
     });
 
-    await expect(store.listByUser<TestDocument>('chat', 'list-user')).resolves
-      .toMatchObject([{ id: 'new' }, { id: 'old' }]);
+    await expect(
+      store.listByUser<TestDocument>('chat', 'list-user'),
+    ).resolves.toMatchObject([{ id: 'new' }, { id: 'old' }]);
   });
 
   it('merges updates without changing list order', async () => {
@@ -75,16 +76,14 @@ describe('createMemoryStore', () => {
     vi.setSystemTime(new Date('2025-02-01T00:00:02Z'));
     await store.update<TestDocument>('chat', 'first', { title: 'Updated' });
 
-    await expect(
-      store.get<TestDocument>('chat', 'first')
-    ).resolves.toEqual({
+    await expect(store.get<TestDocument>('chat', 'first')).resolves.toEqual({
       id: 'first',
       userId: 'update-user',
       title: 'Updated',
       description: 'Keep this',
     });
     await expect(
-      store.listByUser<TestDocument>('chat', 'update-user')
+      store.listByUser<TestDocument>('chat', 'update-user'),
     ).resolves.toMatchObject([{ id: 'second' }, { id: 'first' }]);
   });
 
@@ -100,7 +99,7 @@ describe('createMemoryStore', () => {
     await store.remove('chat', document.id, document.userId);
 
     await expect(store.get<TestDocument>('chat', document.id)).resolves.toBe(
-      null
+      null,
     );
   });
 
@@ -126,10 +125,10 @@ describe('createMemoryStore', () => {
     await store.removeAllByUser('chat', 'remove-all-user');
 
     await expect(
-      store.listByUser<TestDocument>('chat', 'remove-all-user')
+      store.listByUser<TestDocument>('chat', 'remove-all-user'),
     ).resolves.toEqual([]);
     await expect(
-      store.get<TestDocument>('chat', 'keep')
+      store.get<TestDocument>('chat', 'keep'),
     ).resolves.toMatchObject({ id: 'keep', userId: 'other-user' });
   });
 });

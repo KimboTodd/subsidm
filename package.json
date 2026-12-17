@@ -3,7 +3,7 @@
   "version": "0.0.2",
   "private": true,
   "engines": {
-    "node": ">=20.9.0"
+    "node": "^22.12.0 || >=24"
   },
   "scripts": {
     "dev": "next dev",
@@ -14,7 +14,7 @@
     "preview": "next build && next start",
     "type-check": "tsc --noEmit",
     "format:write": "prettier --write \"{app,lib,components}/**/*.{ts,tsx,mdx}\" --cache",
-    "format:check": "prettier --check \"{app,lib,components}**/*.{ts,tsx,mdx}\" --cache",
+    "format:check": "prettier --check \"{app,lib,components}/**/*.{ts,tsx,mdx}\" --cache",
     "test": "vitest run"
   },
   "dependencies": {
@@ -32,17 +32,15 @@
     "@upstash/redis": "^1.41.1",
     "@vercel/analytics": "2.0.1",
     "ai": "^7.1.7",
-    "body-scroll-lock": "4.0.0-beta.0",
-    "class-variance-authority": "0.6.1",
-    "clsx": "^1.2.1",
-    "focus-trap-react": "^10.1.4",
-    "nanoid": "^4.0.2",
+    "class-variance-authority": "0.7.1",
+    "clsx": "^2.1.1",
+    "nanoid": "^6.0.2",
     "next": "16.5.2",
     "next-auth": "5.0.0-beta.32",
     "next-themes": "^0.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-hot-toast": "^2.4.1",
+    "react-hot-toast": "^2.6.1",
     "react-intersection-observer": "^11.0.1",
     "react-markdown": "^10.1.0",
     "react-syntax-highlighter": "^16.1.2",
@@ -51,26 +49,30 @@
     "remark-math": "^6.0.0"
   },
   "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
     "@tailwindcss/typography": "^0.5.9",
     "@types/node": "^24.19.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@types/react-syntax-highlighter": "^15.5.13",
     "@typescript-eslint/parser": "^8.76.0",
-    "autoprefixer": "^10.4.13",
-    "dotenv": "^16.3.1",
-    "eslint": "^9.39.5",
+    "eslint": "^10.17.0",
     "eslint-config-next": "16.5.2",
-    "eslint-config-prettier": "^8.3.0",
-    "eslint-plugin-tailwindcss": "^3.13.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-tailwindcss": "^4.4.0",
     "postcss": "^8.4.24",
-    "prettier": "^2.8.8",
-    "prettier-plugin-tailwindcss": "^0.3.0",
-    "tailwind-merge": "^1.13.2",
-    "tailwindcss": "^3.3.1",
-    "tailwindcss-animate": "^1.0.6",
-    "typescript": "^5.1.3",
+    "prettier": "^3.10.3",
+    "prettier-plugin-tailwindcss": "^0.8.1",
+    "tailwind-merge": "^3.7.3",
+    "tailwindcss": "^4.3.5",
+    "tw-animate-css": "^1.5.0",
+    "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   },
-  "packageManager": "pnpm@8.6.1"
+  "packageManager": "pnpm@10.34.10",
+  "pnpm": {
+    "overrides": {
+      "katex": "^0.18.2"
+    }
+  }
 }

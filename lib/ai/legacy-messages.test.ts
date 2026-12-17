@@ -5,7 +5,7 @@ import { toUIMessages } from './legacy-messages';
 describe('toUIMessages', () => {
   it('converts legacy message content to a text part', () => {
     expect(
-      toUIMessages([{ id: 'message-1', role: 'user', content: 'Hello' }])
+      toUIMessages([{ id: 'message-1', role: 'user', content: 'Hello' }]),
     ).toEqual([
       {
         id: 'message-1',
@@ -16,9 +16,9 @@ describe('toUIMessages', () => {
   });
 
   it('drops system messages', () => {
-    expect(
-      toUIMessages([{ role: 'system', content: 'Instructions' }])
-    ).toEqual([]);
+    expect(toUIMessages([{ role: 'system', content: 'Instructions' }])).toEqual(
+      [],
+    );
   });
 
   it('passes messages with parts through unchanged', () => {
@@ -32,9 +32,7 @@ describe('toUIMessages', () => {
   });
 
   it('generates an id for legacy messages without one', () => {
-    const [message] = toUIMessages([
-      { role: 'assistant', content: 'Hello' },
-    ]);
+    const [message] = toUIMessages([{ role: 'assistant', content: 'Hello' }]);
 
     expect(message.id).toBeTruthy();
     expect(message.parts).toEqual([{ type: 'text', text: 'Hello' }]);

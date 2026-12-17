@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import eslintConfigPrettier from 'eslint-config-prettier';
 import nextCoreWebVitals from 'eslint-config-next/core-web-vitals';
 import tailwindcss from 'eslint-plugin-tailwindcss';
@@ -21,6 +22,8 @@ const eslintConfig = [
     },
     rules: {
       ...tailwindcss.configs.recommended.rules,
+      // Prettier sorts Tailwind classes.
+      'tailwindcss/classnames-order': 'off',
       'tailwindcss/no-custom-classname': 'off',
       eqeqeq: ['warn', 'smart'],
       'no-console': 'warn',
@@ -30,8 +33,8 @@ const eslintConfig = [
     },
     settings: {
       tailwindcss: {
-        callees: ['cn', 'cva'],
-        config: 'tailwind.config.js',
+        functions: ['cn', 'cva'],
+        cssConfigPath: fileURLToPath(new URL('./app/globals.css', import.meta.url)),
       },
     },
   },

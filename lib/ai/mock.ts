@@ -49,7 +49,7 @@ const characterReply = JSON.stringify(
     ],
   },
   null,
-  2
+  2,
 );
 
 function replyForPrompt(input: string) {
