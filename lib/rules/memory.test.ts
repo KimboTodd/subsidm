@@ -119,6 +119,9 @@ const goldenQueries = [
     'figurine of wondrous power golden lions',
     'magic-items/magic-items-a-z/figurine-of-wondrous-power~2',
   ],
+  ['Brown Bear armor class', 'animals/brown-bear'],
+  ['owlbear hit points', 'monsters-A-Z/owlbear/owlbear'],
+  ['How much damage does a wolf bite do?', 'animals/wolf'],
 ] as const;
 
 describe('bundled rules search', () => {
@@ -127,6 +130,31 @@ describe('bundled rules search', () => {
     expect(passages).toHaveLength(3);
     expect(passages.map(({ id }) => id)).toContain(expectedId);
   });
+
+  it.each([
+    ['Brown Bear armor class', 'animals/brown-bear', 'Brown Bear', '**AC** 11'],
+    [
+      'owlbear hit points',
+      'monsters-A-Z/owlbear/owlbear',
+      'Owlbear',
+      '**HP** 59',
+    ],
+    [
+      'How much damage does a wolf bite do?',
+      'animals/wolf',
+      'Wolf',
+      '**_Bite._**',
+    ],
+  ] as const)(
+    'returns the expected creature stat block for %s',
+    async (question, expectedId, expectedTitle, expectedText) => {
+      const passages = await rules.search(question, { limit: 3 });
+      const passage = passages.find(({ id }) => id === expectedId);
+
+      expect(passage?.title).toBe(expectedTitle);
+      expect(passage?.text).toContain(expectedText);
+    },
+  );
 
   it.each([
     [
