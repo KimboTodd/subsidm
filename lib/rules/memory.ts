@@ -53,7 +53,9 @@ export function tokenize(text: string): string[] {
       if (singular.endsWith('ing')) {
         const root = singular.slice(0, -3);
         if (root.length > 3) {
-          return root.at(-1) === root.at(-2) ? root.slice(0, -1) : root;
+          return /([a-z])\1$/.test(root) && !/[lsz]$/.test(root)
+            ? root.slice(0, -1)
+            : root;
         }
       }
       return singular;

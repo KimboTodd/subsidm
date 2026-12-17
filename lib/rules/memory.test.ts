@@ -5,7 +5,9 @@ import { tokenize, tokenizeQuery } from './memory';
 
 it('stems inflections without stripping short words or double s', () => {
   expect(
-    tokenize('throws saves boxes gas miss drops dropping running saving'),
+    tokenize(
+      'throws saves boxes gas miss drops dropping hitting falling missing running saving',
+    ),
   ).toEqual([
     'throw',
     'save',
@@ -14,6 +16,9 @@ it('stems inflections without stripping short words or double s', () => {
     'miss',
     'drop',
     'drop',
+    'hit',
+    'fall',
+    'miss',
     'run',
     'saving',
   ]);
@@ -131,6 +136,10 @@ const goldenQueries = [
   [
     'What happens if damage drops me to 0 hit points?',
     'playing-the-game/damage-and-healing/dropping-to-0-hit-points',
+  ],
+  [
+    'How much fall damage do I take?',
+    'rules-glossary/rules-definitions/falling-hazard',
   ],
   [
     'Do I have advantage on my first attack roll?',
