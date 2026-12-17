@@ -10,6 +10,7 @@ export interface CardType<
   description: string;
   schema: S;
   title(data: z.infer<S>): string;
+  toText(data: z.infer<S>): string;
 }
 
 export function defineCardType<const K extends string, S extends z.ZodObject>(

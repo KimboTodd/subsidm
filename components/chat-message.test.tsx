@@ -4,8 +4,10 @@ import { expect, it, vi } from 'vitest';
 
 import { cardFixtures } from '../lib/cards/fixtures';
 import { itemCard } from '../lib/cards/kinds/item';
+import { cardToText, type Card } from '../lib/cards/registry';
 
 import { ChatMessage } from './chat-message';
+import { ChatMessageActions } from './chat-message-actions';
 
 vi.mock('@/lib/utils', () => import('../lib/utils'));
 vi.mock(
@@ -15,15 +17,20 @@ vi.mock(
 vi.mock('@/components/ui/button', () => import('./ui/button'));
 vi.mock('@/components/ui/icons', () => import('./ui/icons'));
 vi.mock('./ui/codeblock', () => ({ CodeBlock: () => null }));
+vi.mock('./chat-message-actions', () => ({
+  ChatMessageActions: vi.fn(() => null),
+}));
 
 const offer = {
   kind: itemCard.kind,
   version: itemCard.version,
   data: cardFixtures.item,
-};
+} satisfies Card;
 const tool = { type: 'tool-create_item', toolCallId: 'item-call' } as const;
 
 it('renders Markdown and cards in order and passes the offer source to cardActions', () => {
+  vi.mocked(ChatMessageActions).mockClear();
+
   const message: UIMessage = {
     id: 'reply',
     role: 'assistant',
@@ -46,11 +53,16 @@ it('renders Markdown and cards in order and passes the offer source to cardActio
     messageId: 'reply',
     toolCallId: 'item-call',
   });
+  expect(vi.mocked(ChatMessageActions).mock.calls[0]?.[0]).toEqual({
+    content: `**Before the card**\n\n${cardToText(offer)}\n\nAfter the card`,
+  });
 });
 
 it.each(['input-streaming', 'input-available'] as const)(
   'renders a skeleton for %s',
   state => {
+    vi.mocked(ChatMessageActions).mockClear();
+
     const message: UIMessage = {
       id: 'reply',
       role: 'assistant',
@@ -60,6 +72,9 @@ it.each(['input-streaming', 'input-available'] as const)(
     expect(renderToStaticMarkup(<ChatMessage message={message} />)).toContain(
       'still inking this card',
     );
+    expect(vi.mocked(ChatMessageActions).mock.calls[0]?.[0]).toEqual({
+      content: '',
+    });
   },
 );
 

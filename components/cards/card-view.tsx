@@ -8,6 +8,7 @@ import {
 } from '../../lib/cards/registry';
 
 import { CharacterCard } from './character-card';
+import { CopyCardButton } from './copy-card-button';
 import { ItemCard } from './item-card';
 import { LocationCard } from './location-card';
 import { NamesCard } from './names-card';
@@ -24,10 +25,12 @@ const renderers: { [K in CardKind]: ComponentType<{ data: CardData<K> }> } = {
 function CardFrame<K extends CardKind>({
   kind,
   data,
+  card,
   actions,
 }: {
   kind: K;
   data: CardData<K>;
+  card: Card;
   actions?: ReactNode;
 }) {
   const cardType = getCardType(kind);
@@ -46,7 +49,10 @@ function CardFrame<K extends CardKind>({
             {title?.(data)}
           </h3>
         </div>
-        {actions}
+        <div className="flex items-center gap-1">
+          <CopyCardButton card={card} />
+          {actions}
+        </div>
       </header>
       <div className="space-y-3 p-4 text-sm leading-relaxed text-muted-foreground">
         {createElement<{ data: CardData<K> }>(Renderer, { data })}
@@ -62,5 +68,12 @@ export function CardView({
   card: Card;
   actions?: ReactNode;
 }) {
-  return <CardFrame kind={card.kind} data={card.data} actions={actions} />;
+  return (
+    <CardFrame
+      kind={card.kind}
+      data={card.data}
+      card={card}
+      actions={actions}
+    />
+  );
 }

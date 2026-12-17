@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { defineCardType } from '../define';
+import { field, lines, list } from '../text';
 
 const abilityScoresSchema = z
   .object({
@@ -81,4 +82,16 @@ export const characterCard = defineCardType({
     'Create a player character card when the DM asks for a character.',
   schema: characterSchema,
   title: data => data.name,
+  toText: data =>
+    lines(
+      `Level ${data.level} ${data.species} ${data.class}`,
+      `STR ${data.abilities.strength} · DEX ${data.abilities.dexterity} · CON ${data.abilities.constitution} · INT ${data.abilities.intelligence} · WIS ${data.abilities.wisdom} · CHA ${data.abilities.charisma}`,
+      field('Alignment', data.alignment),
+      field('Background', data.background),
+      field('Appearance', data.appearance),
+      field('Bio', data.bio),
+      list('Skills', data.skills),
+      list('Equipment', data.equipment),
+      list('Spells', data.spells),
+    ),
 });

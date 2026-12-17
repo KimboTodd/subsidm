@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { defineCardType } from '../define';
+import { field, lines, list } from '../text';
 
 const itemSchema = z
   .object({
@@ -41,4 +42,12 @@ export const itemCard = defineCardType({
   description: 'Create an item card when the DM asks for an item.',
   schema: itemSchema,
   title: data => data.name,
+  toText: data =>
+    lines(
+      data.rarity ? `${data.category} · ${data.rarity}` : data.category,
+      data.description,
+      data.cost && field('Cost', data.cost),
+      data.weight && field('Weight', data.weight),
+      list('Properties', data.properties),
+    ),
 });

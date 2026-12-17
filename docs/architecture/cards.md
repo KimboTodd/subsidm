@@ -34,6 +34,7 @@ export interface CardType<K extends string = string, S extends z.ZodType = z.Zod
   description: string             // tool description for the model
   schema: S                       // tool input = stored data
   title(data: z.infer<S>): string // card heading and list label
+  toText(data: z.infer<S>): string // plain-text body for copying a card
 }
 
 export interface Card<D = unknown> { kind: string; version: number; data: D }

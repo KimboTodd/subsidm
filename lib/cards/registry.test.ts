@@ -7,7 +7,13 @@ import { itemCard } from './kinds/item';
 import { locationCard } from './kinds/location';
 import { namesCard } from './kinds/names';
 import { npcCard } from './kinds/npc';
-import { cardFromToolPart, cardTypes, parseCard } from './registry';
+import {
+  cardFromToolPart,
+  cardToText,
+  cardTypes,
+  parseCard,
+  type Card,
+} from './registry';
 
 describe('card registry', () => {
   it('round-trips every fixture', () => {
@@ -109,5 +115,41 @@ describe('card registry', () => {
     expect(namesCard.title(cardFixtures.names).trim()).not.toBe('');
     expect(locationCard.title(cardFixtures.location).trim()).not.toBe('');
     expect(itemCard.title(cardFixtures.item).trim()).not.toBe('');
+  });
+
+  it('formats every fixture as text', () => {
+    const representativeValues = {
+      character: 'Level 1 Elf Wizard',
+      npc: 'Innkeeper',
+      names: '- Reedmere — A quiet settlement among marsh reeds.',
+      location: 'Tavern common room',
+      item: 'weapon · uncommon',
+    };
+
+    for (const cardType of cardTypes) {
+      const card = {
+        kind: cardType.kind,
+        version: cardType.version,
+        data: cardFixtures[cardType.kind],
+      } as Card;
+      const text = cardToText(card);
+
+      expect(
+        text.startsWith(
+          `**${cardType.label}: ${cardType.title(card.data as never)}**`,
+        ),
+      ).toBe(true);
+      expect(text).toContain(representativeValues[cardType.kind]);
+    }
+  });
+
+  it('omits a missing NPC secret', () => {
+    const text = cardToText({
+      kind: 'npc',
+      version: npcCard.version,
+      data: { ...cardFixtures.npc, secret: undefined },
+    });
+
+    expect(text).not.toContain('**Secret:**');
   });
 });

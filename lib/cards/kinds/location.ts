@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { defineCardType } from '../define';
+import { lines, list } from '../text';
 
 const locationSchema = z
   .object({
@@ -26,4 +27,12 @@ export const locationCard = defineCardType({
   description: 'Create a location card when the DM asks for a place.',
   schema: locationSchema,
   title: data => data.name,
+  toText: data =>
+    lines(
+      data.type,
+      data.description,
+      list('Senses', data.senses),
+      list('Features', data.features),
+      list('Hooks', data.hooks),
+    ),
 });
