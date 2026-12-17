@@ -135,7 +135,12 @@ describe('bundled rules search', () => {
       'Giant Insect',
       'Venomous Spew',
     ],
-    ['brown bear multiattack', 'animals/brown-bear', 'Brown Bear', 'Multiattack'],
+    [
+      'brown bear multiattack',
+      'animals/brown-bear',
+      'Brown Bear',
+      'Multiattack',
+    ],
     [
       'figurine of wondrous power golden lions',
       'magic-items/magic-items-a-z/figurine-of-wondrous-power~2',
