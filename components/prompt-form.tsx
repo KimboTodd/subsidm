@@ -53,9 +53,15 @@ export function PromptForm({
           <TooltipTrigger asChild>
             <button
               type="button"
-              onClick={() =>
-                pathname === '/' ? router.refresh() : router.push('/')
-              }
+              onClick={() => {
+                if (pathname === '/') {
+                  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+                  window.location.assign('/');
+                  return;
+                }
+
+                router.push('/');
+              }}
               className={cn(
                 buttonVariants({ size: 'sm', variant: 'outline' }),
                 'absolute top-4 left-0 size-8 rounded-full bg-background p-0 sm:left-4',
