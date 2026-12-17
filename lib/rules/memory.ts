@@ -23,7 +23,7 @@ export const corpusFiles = [
 ] as const;
 
 const stopWords = new Set(
-  'a am an and are as at be been by can could did do does first for from had has have how i if in is it me much my of on or our should still than that the their them then there these they this to was we were what when where which who why will with would you your'.split(
+  'a am an and are as at be been by can could did do does for from had has have how i if in is it me my of on or our should still than that the their them then there these they this to was we were what when where which who why will with would you your'.split(
     ' ',
   ),
 );
@@ -47,9 +47,16 @@ export function tokenize(text: string): string[] {
     .filter(term => term && !stopWords.has(term))
     .map(term => {
       if (term.length <= 3 || /(?:ss|us|is)$/.test(term)) return term;
-      return /(?:ch|sh|ss|x|z|s)es$/.test(term)
+      const singular = /(?:ch|sh|ss|x|z|s)es$/.test(term)
         ? term.slice(0, -2)
         : term.replace(/s$/, '');
+      if (singular.endsWith('ing')) {
+        const root = singular.slice(0, -3);
+        if (root.length > 3) {
+          return root.at(-1) === root.at(-2) ? root.slice(0, -1) : root;
+        }
+      }
+      return singular;
     });
 }
 
@@ -114,6 +121,7 @@ async function buildIndex() {
         {
           title: new Set(tokenize(searchTitle)),
           all: new Set(tokenize(`${searchTitle} ${context} ${coverageText}`)),
+          isStatBlockTitle: Boolean(statBlockTitle),
         },
       ];
     }),
@@ -122,7 +130,7 @@ async function buildIndex() {
     fields: ['title', 'statBlockTitle', 'context', 'text'],
     tokenize,
     searchOptions: {
-      boost: { title: 8, statBlockTitle: 4, context: 2 },
+      boost: { title: 8, statBlockTitle: 3, context: 2 },
       prefix: term => term.length >= 5,
       fuzzy: term => (term.length >= 5 ? 0.2 : false),
     },
@@ -167,7 +175,15 @@ export function memoryRulesSource(): RulesSource {
             [...matches.title].every(term => terms.includes(term))
               ? 3
               : 1;
-          return { passage, score: score * coverage * topic * titleInQuery };
+          const fullTitle =
+            matches.title.size > 1 &&
+            [...matches.title].every(term => terms.includes(term))
+              ? 1.5
+              : 1;
+          const titleScore = matches.isStatBlockTitle
+            ? titleInQuery
+            : fullTitle;
+          return { passage, score: score * coverage * topic * titleScore };
         })
         .sort((a, b) => b.score - a.score)
         .slice(0, limit)

@@ -3,13 +3,19 @@ import { describe, expect, it } from 'vitest';
 import { rules } from './index';
 import { tokenize, tokenizeQuery } from './memory';
 
-it('stems plural endings without stripping short words or double s', () => {
-  expect(tokenize('throws saves boxes gas miss')).toEqual([
+it('stems inflections without stripping short words or double s', () => {
+  expect(
+    tokenize('throws saves boxes gas miss drops dropping running saving'),
+  ).toEqual([
     'throw',
     'save',
     'box',
     'gas',
     'miss',
+    'drop',
+    'drop',
+    'run',
+    'saving',
   ]);
 });
 
@@ -122,6 +128,14 @@ const goldenQueries = [
   ['Brown Bear armor class', 'animals/brown-bear'],
   ['owlbear hit points', 'monsters-A-Z/owlbear/owlbear'],
   ['How much damage does a wolf bite do?', 'animals/wolf'],
+  [
+    'What happens if damage drops me to 0 hit points?',
+    'playing-the-game/damage-and-healing/dropping-to-0-hit-points',
+  ],
+  [
+    'Do I have advantage on my first attack roll?',
+    'classes/barbarian/barbarian-class-features/level-2-reckless-attack',
+  ],
 ] as const;
 
 describe('bundled rules search', () => {
