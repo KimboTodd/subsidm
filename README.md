@@ -7,7 +7,7 @@ Subsidm is an in-character homunculus that helps a tabletop Dungeon Master durin
 
 ## Running locally
 
-Requires Node 20.9 or newer and pnpm (through Corepack).
+Requires Node 24 or newer and pnpm (through Corepack).
 
 ```bash
 corepack enable
