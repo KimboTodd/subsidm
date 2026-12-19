@@ -40,6 +40,8 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 
+import { useHomunculusChat } from './homunculus-chat-provider';
+
 interface SidebarActionsProps {
   chat: Chat;
   removeChat: (args: { id: string; path: string }) => ServerActionResult<void>;
@@ -56,6 +58,7 @@ export function SidebarActions({
   const [isRemovePending, startRemoveTransition] = React.useTransition();
   const [isSharePending, startShareTransition] = React.useTransition();
   const router = useRouter();
+  const { id, startNewChat } = useHomunculusChat();
 
   const copyShareLink = React.useCallback(async (chat: Chat) => {
     if (!chat.sharePath) {
@@ -201,6 +204,7 @@ export function SidebarActions({
                   }
 
                   setDeleteDialogOpen(false);
+                  if (id === chat.id) startNewChat();
                   router.refresh();
                   router.push('/');
                   toast.success('Chat deleted');

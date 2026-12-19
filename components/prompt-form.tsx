@@ -1,6 +1,6 @@
 import * as React from 'react';
 import Textarea from 'react-textarea-autosize';
-import { usePathname, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 
 import { useEnterSubmit } from '@/lib/hooks/use-enter-submit';
 import { cn } from '@/lib/utils';
@@ -11,6 +11,8 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { IconArrowElbow, IconPlus } from '@/components/ui/icons';
+
+import { useHomunculusChat } from './homunculus-chat-provider';
 
 export interface PromptProps {
   input: string;
@@ -25,8 +27,8 @@ export function PromptForm({
   setInput,
   isLoading,
 }: PromptProps) {
-  const pathname = usePathname();
   const router = useRouter();
+  const { startNewChat } = useHomunculusChat();
   const { formRef, onKeyDown } = useEnterSubmit();
   const inputRef = React.useRef<HTMLTextAreaElement>(null);
 
@@ -54,11 +56,7 @@ export function PromptForm({
             <button
               type="button"
               onClick={() => {
-                if (pathname === '/') {
-                  window.location.reload();
-                  return;
-                }
-
+                startNewChat();
                 router.push('/');
               }}
               className={cn(
