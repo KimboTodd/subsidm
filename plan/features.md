@@ -14,6 +14,6 @@ Status: **Done**, **Next** (being built), **Later** (planned) or **Future** (wan
 | Campaigns that group chats and cards and hold game context | Next |
 | Player sheets: the DM sees each player's stats at a glance | Later |
 | Player inventory: the DM sees what items exist across the party | Later |
-| Play mode: dice roller and initiative tracker | Later |
-| Prep and play modes in the UI | Later |
+| Play mode: party overview, initiative and dice roller | Next |
+| Prep and play modes, with the homunculus chat on both | Next |
 | Player-facing app: shared dice, initiative, inventory and health | Future |
