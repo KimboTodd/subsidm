@@ -17,6 +17,16 @@ export function CharacterCard({ data }: { data: CardData<'character'> }) {
       <p>
         Level {data.level} {data.species} {data.class}
       </p>
+      {(data.armorClass !== undefined || data.maxHp !== undefined) && (
+        <dl className="grid grid-cols-2 gap-3">
+          {data.armorClass !== undefined && (
+            <CardField label="AC" value={String(data.armorClass)} />
+          )}
+          {data.maxHp !== undefined && (
+            <CardField label="Max HP" value={String(data.maxHp)} />
+          )}
+        </dl>
+      )}
       <dl className="grid grid-cols-3 gap-2 sm:grid-cols-6">
         {abilities.map(([ability, label]) => (
           <div

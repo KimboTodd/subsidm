@@ -6,6 +6,8 @@ export const cardFixtures: { [K in CardKind]: CardData<K> } = {
     species: 'Elf',
     class: 'Wizard',
     level: 1,
+    armorClass: 12,
+    maxHp: 7,
     alignment: 'Chaotic Good',
     background: 'Sage',
     appearance: 'A silver-haired elf in a blue traveling cloak.',

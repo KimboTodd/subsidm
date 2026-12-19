@@ -34,6 +34,50 @@ it.each([
   expect(html).toContain(field);
 });
 
+it('renders the mock character’s AC and max HP', () => {
+  const result = parseCard({
+    kind: 'character',
+    version: 1,
+    data: cardFixtures.character,
+  });
+  if (!result.ok) throw new Error('Expected a valid character');
+
+  const html = renderToStaticMarkup(<CardView card={result.card} />);
+
+  expect(html).toContain('>AC</dt><dd>12</dd>');
+  expect(html).toContain('>Max HP</dt><dd>7</dd>');
+});
+
+it('loads a version 1 character saved before vitals were added', () => {
+  const data = { ...cardFixtures.character };
+  delete data.armorClass;
+  delete data.maxHp;
+  const result = parseCard({ kind: 'character', version: 1, data });
+  if (!result.ok) throw new Error('Expected a valid saved character');
+
+  const html = renderToStaticMarkup(<CardView card={result.card} />);
+
+  expect(html).toContain('>Lyra Shadowbrook</h3>');
+  expect(html).not.toContain('>AC</dt>');
+  expect(html).not.toContain('>Max HP</dt>');
+});
+
+it('renders zero max HP even without an AC', () => {
+  const data = { ...cardFixtures.character, maxHp: 0 };
+  delete data.armorClass;
+  const result = parseCard({
+    kind: 'character',
+    version: 1,
+    data,
+  });
+  if (!result.ok) throw new Error('Expected a valid character');
+
+  const html = renderToStaticMarkup(<CardView card={result.card} />);
+
+  expect(html).not.toContain('>AC</dt>');
+  expect(html).toContain('>Max HP</dt><dd>0</dd>');
+});
+
 it('renders the rule path, safely renders SRD tables, and collapses related passages', () => {
   const result = parseCard({
     kind: 'rule',
