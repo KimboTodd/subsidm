@@ -7,7 +7,7 @@ Status: Code shipped in [#39](https://github.com/KimboTodd/subsidm/pull/39) and 
 1. **Model:** Use Nova 2 Lite with reasoning off for chat and cards. Test any cheaper model against the same release bar.
 2. **Region and profile:** Use Bedrock `us-east-1` and the US geographic profile `us.amazon.nova-2-lite-v1:0`. Revisit at cutover if needed.
 3. **Authentication:** Use a production-only Vercel OIDC role. Preview stays on `mock:dm`; no separate smoke project.
-4. **Spend:** Start on Standard on-demand pricing. Before cutover, configure a daily AWS services anomaly email to `kimtoddsemail@gmail.com` for anomalies with at least $10 in total cost impact. The owner can change this default. This reports spend; it does not cap it. See the [runbook](../docs/bedrock-nova-runbook.md#spend-monitoring).
+4. **Spend:** Start on Standard on-demand pricing. Before cutover, configure a daily AWS services anomaly email to `kimtoddsemail@gmail.com` for anomalies with at least $10 in total cost impact. This default can be changed. This reports spend; it does not cap it. See the [runbook](../docs/bedrock-nova-runbook.md#spend-monitoring).
 
 ## Model recommendation
 
@@ -27,13 +27,13 @@ Rates checked in December 2026 use Standard on-demand US geographic pricing, per
 - `app/api/chat/route.ts` stays provider-neutral and keeps the existing card tools and tool-result round trip. It allows up to three steps with `stepCountIs(3)`.
 - AI SDK tool schemas and Zod validation remain the source of truth. Invalid tool input does not become a card.
 
-## Owner setup
+## Manual setup
 
-For owner setup, including the environment table, Vercel OIDC, profile routing and function Region, see the [Nova runbook](../docs/bedrock-nova-runbook.md).
+For manual setup, including the environment table, Vercel OIDC, profile routing and function Region, see the [Nova runbook](../docs/bedrock-nova-runbook.md).
 
 ## Remaining steps, in order
 
-1. Owner completes AWS setup in the [runbook](../docs/bedrock-nova-runbook.md).
+1. Complete AWS setup in the [runbook](../docs/bedrock-nova-runbook.md).
 2. After approval for paid inference, run the 50-turn qualification with synthetic prompts against the release bar below.
 3. Cut over Production and run a manual smoke test: sign in, save a rendered card, reload chat and saved cards, and confirm no invalid card renders. If checks fail, pause or revert the configuration and keep a known-good deployment for rollback.
 4. After a successful cutover, open a cleanup PR to remove the `openai` registry entry, `@ai-sdk/openai`, `OPENAI_API_KEY` documentation and OpenAI-only options. After removal, rollback is a known-good qualified Nova deployment; `mock:dm` is for demos and previews, not production generation. There is no automatic fallback to OpenAI.

@@ -2,7 +2,7 @@
 
 This is the running tracker of what Subsidm delivers. The [vision](../docs/vision.md) explains why. Plans for shipped features are kept short: the code and the linked PRs are the record.
 
-Status: **Done**, **Built, off** (merged, but needs owner setup before it runs in production), **Next** (up next), **Later** (planned), **Proposed** (needs Kim's go-ahead) or **Future** (wanted, not yet planned).
+Status: **Done**, **Built, off** (merged, but needs manual setup before it runs in production), **Next** (up next), **Later** (planned), **Proposed** (needs a go-ahead) or **Future** (wanted, not yet planned).
 
 | Feature | Status |
 |---|---|
@@ -23,7 +23,7 @@ Status: **Done**, **Built, off** (merged, but needs owner setup before it runs i
 | Replace the card-load Retry buttons with "Reload the page to try again", keeping the 3 automatic tries and the error state | Proposed |
 | Player-facing app: shared dice, initiative, inventory and health | Future |
 
-## Waiting on Kim
+## Manual steps
 
 - **AWS setup**, one role for both Bedrock features: follow the [Nova runbook](../docs/bedrock-nova-runbook.md) and the [rules infrastructure setup](../infra/README.md). It covers model access, the Vercel OIDC role, IAM, the rules stack and its `AppRetrievePolicyArn`, and the daily Cost Anomaly Detection email.
 - **Live checks after setup:** the paid Nova qualification decides the cutover; the live rules comparison decides which search ships.
