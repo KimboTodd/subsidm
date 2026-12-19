@@ -112,7 +112,7 @@ export function InitiativeDrawer({
         id="initiative-drawer"
         hidden={!open}
         aria-label="Initiative drawer"
-        className={`fixed inset-x-0 top-0 z-50 max-h-[65dvh] overflow-y-auto border-b bg-background text-foreground shadow-lg motion-safe:animate-in motion-safe:slide-in-from-top ${chatOpen ? 'sm:right-[min(60vw,42rem)]' : ''}`}
+        className={`fixed inset-x-0 top-0 z-40 max-h-[65dvh] overflow-y-auto border-b bg-background text-foreground shadow-lg motion-safe:animate-in motion-safe:slide-in-from-top ${chatOpen ? 'sm:right-[min(60vw,42rem)]' : ''}`}
       >
         {open && combat && (
           <div className="mx-auto max-w-5xl space-y-4 px-4 py-3 text-sm">
