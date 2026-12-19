@@ -83,6 +83,13 @@ export function loadBoard(
     return emptyBoard();
   }
 
+  return pruneBoard(board, savedCards);
+}
+
+export function pruneBoard(
+  board: Board,
+  savedCards: readonly Pick<SavedCard, 'id' | 'kind'>[],
+): Board {
   const knownCharacters = new Set(
     savedCards.filter(card => card.kind === 'character').map(card => card.id),
   );
@@ -90,11 +97,13 @@ export function loadBoard(
     knownCharacters.has(member.cardId),
   );
   const partyIds = new Set(party.map(member => member.cardId));
-  if (!board.combat) return { ...board, party };
-
-  const combat = removeCombatants(
-    board.combat,
-    row => row.kind === 'party' && !partyIds.has(row.cardId),
-  );
+  const combat =
+    board.combat &&
+    removeCombatants(
+      board.combat,
+      row => row.kind === 'party' && !partyIds.has(row.cardId),
+    );
+  if (party.length === board.party.length && combat === board.combat)
+    return board;
   return { ...board, party, combat };
 }
