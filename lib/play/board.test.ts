@@ -29,7 +29,7 @@ function combatWith(...names: string[]) {
   return apply(
     emptyBoard(),
     { type: 'start-combat' },
-    ...names.map(addOtherCombatant),
+    ...names.map(name => addOtherCombatant(name)),
   );
 }
 
