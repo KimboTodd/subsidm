@@ -35,6 +35,12 @@ pnpm test
 pnpm build
 ```
 
+Run the offline SRD retrieval eval with
+`RULES_EVAL_VERBOSE=1 pnpm test lib/rules/heldout-eval.test.ts`. It reports
+MiniSearch top-1 and top-3 hit rates separately for DM questions and paired,
+handwritten examples of `lookup_rule` queries. These are retrieval measurements,
+not a test of a live model's choice of query or a CI accuracy gate.
+
 ## Credits
 
 Started from the [Next.js AI Chatbot](https://github.com/vercel-labs/ai-chatbot) template.

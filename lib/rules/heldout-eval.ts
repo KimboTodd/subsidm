@@ -1,0 +1,119 @@
+import type { RulesSource } from './types';
+
+export const heldoutCases = [
+  {
+    question:
+      'If the archer is across the room and I’m flat on my back, is it harder to hit me?',
+    query: 'prone condition attacks from farther than 5 feet',
+    expectedId: 'rules-glossary/rules-definitions/prone-condition',
+  },
+  {
+    question:
+      'Can I duck behind a low wall to disappear without the guard seeing me?',
+    query: 'hide action cover line of sight DC',
+    expectedId: 'rules-glossary/rules-definitions/hide-action',
+  },
+  {
+    question:
+      'I spend my turn dodging, then a trap pins my feet. Do I still get the defensive benefit?',
+    query: 'dodge action speed 0',
+    expectedId: 'rules-glossary/rules-definitions/dodge-action',
+  },
+  {
+    question:
+      'I distract the goblin for the fighter, but she swings after my next turn. Does she get the bonus?',
+    query: 'help action assist attack roll expires',
+    expectedId: 'rules-glossary/rules-definitions/help-action',
+  },
+  {
+    question:
+      'My player got another free reroll from me but hasn’t used the first one. Can they give it away?',
+    query: 'heroic inspiration already have it give another player',
+    expectedId: 'rules-glossary/rules-definitions/heroic-inspiration',
+  },
+  {
+    question:
+      'What damage die do I use for hitting a skeleton with a frying pan?',
+    query: 'improvised weapons damage die',
+    expectedId: 'rules-glossary/rules-definitions/improvised-weapons',
+  },
+  {
+    question:
+      'The basilisk turned him to stone. Is the statue heavier than he was?',
+    query: 'petrified condition weight',
+    expectedId: 'rules-glossary/rules-definitions/petrified-condition',
+  },
+  {
+    question:
+      'I need to leap across a ditch, but there’s no space for a run-up. How far can I go?',
+    query: 'standing long jump distance',
+    expectedId: 'rules-glossary/rules-definitions/long-jump',
+  },
+  {
+    question:
+      'Can the fighter run straight past the rogue through her square at full speed?',
+    query: 'moving through ally space difficult terrain',
+    expectedId:
+      'playing-the-game/combat/movement-and-position/moving-around-other-creatures',
+  },
+  {
+    question:
+      'A gust shoves the horse sideways with its rider still in the saddle. Does the rider have to roll to stay on?',
+    query: 'mounted combat forced movement falling off save',
+    expectedId: 'playing-the-game/combat/mounted-combat/falling-off',
+  },
+  {
+    question:
+      'We’re fighting at the bottom of a lake. Can I hit something beyond my crossbow’s first range number?',
+    query: 'underwater combat ranged weapon beyond normal range',
+    expectedId: 'playing-the-game/combat/underwater-combat/impeded-weapons',
+  },
+  {
+    question:
+      'The rogue rolled a natural twenty. Does she roll the extra dice from sneaking twice as well?',
+    query: 'critical hits sneak attack damage dice',
+    expectedId: 'playing-the-game/damage-and-healing/critical-hits',
+  },
+  {
+    question:
+      'If an enormous hit takes my fighter way below zero, when do I skip the saves and just die?',
+    query: 'instant death massive damage hit point maximum',
+    expectedId:
+      'playing-the-game/damage-and-healing/dropping-to-0-hit-points/instant-death',
+  },
+  {
+    question:
+      'We’re about to hit the ground after casting that spell that slows the fall. Do we still take damage?',
+    query: 'feather fall landing damage',
+    expectedId: 'spells/spell-descriptions/feather-fall',
+  },
+  {
+    question:
+      'Can I use the field medic’s supplies to stop someone from dying without making a check?',
+    query: 'healer’s kit stabilize without medicine check',
+    expectedId: 'equipment/adventuring-gear/healer-s-kit-5-gp',
+  },
+] as const;
+
+export async function evaluateHeldout(source: RulesSource) {
+  return Promise.all(
+    (['question', 'query'] as const).map(async input => {
+      const results = await Promise.all(
+        heldoutCases.map(async entry => {
+          const query = entry[input];
+          const { expectedId } = entry;
+          const ids = (await source.search(query, { limit: 3 })).map(
+            ({ id }) => id,
+          );
+          return { query, expectedId, ids, rank: ids.indexOf(expectedId) + 1 };
+        }),
+      );
+      return {
+        input,
+        top1: results.filter(({ rank }) => rank === 1).length,
+        top3: results.filter(({ rank }) => rank > 0).length,
+        results,
+      };
+    }),
+  );
+}
