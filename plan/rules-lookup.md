@@ -31,7 +31,7 @@ The original research is in this file's history at commit `b3f3747`.
 
 ## Later
 
-- [Semantic rules search](rules-semantic-search.md), if real queries show paraphrases that the live comparison can recover.
+- [Semantic rules search](rules-semantic-search.md) is built and off until AWS setup; the live comparison decides whether it ships.
 - A `/rules` quick-search box for Play mode.
 - House rules scoped to a campaign.
 - An MCP adapter if a well-kept hosted SRD 5.2.1 server appears.
