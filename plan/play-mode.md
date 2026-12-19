@@ -2,7 +2,7 @@
 
 Play mode is the page a Dungeon Master keeps open at the table during a 2024 D&D session (SRD 5.2.1). Prep stays the page for brainstorming, generating cards and writing notes with the homunculus. The players sit at the same table and use real dice, so play mode serves the DM only. Nothing in it is shared with players yet.
 
-Out of scope for this release: chat or sharing with players, encounters, a roll log, maps, tokens or grids, and the homunculus reading the board. Board access will be designed separately, likely as tools the homunculus calls when it needs a character or the initiative order, so the board isn't sent with every message.
+Out of scope for this release: chat or sharing with players, encounters, a roll log, maps, tokens or grids, and the homunculus reading the board. Board access will be designed separately as tools the homunculus calls when it needs them, so the board isn't sent with every message. Those tools will reach the live board and everything the DM has saved for the game.
 
 ## What the DM gets
 

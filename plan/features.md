@@ -16,4 +16,5 @@ Status: **Done**, **Next** (being built), **Later** (planned) or **Future** (wan
 | Player inventory: the DM sees what items exist across the party | Later |
 | Play mode: party overview, initiative and dice roller | Next |
 | Prep and play modes, with the homunculus chat on both | Next |
+| Homunculus tools that look up the board and everything the DM has saved for the game | Later |
 | Player-facing app: shared dice, initiative, inventory and health | Future |
