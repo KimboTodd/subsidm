@@ -2,20 +2,19 @@
 
 Play mode is the page a Dungeon Master keeps open at the table during a 2024 D&D session (SRD 5.2.1). Prep stays the page for brainstorming, generating cards and writing notes with the homunculus. The players sit at the same table and use real dice, so play mode serves the DM only. Nothing in it is shared with players yet.
 
-Out of scope for this release: chat or sharing with players, encounters, a roll log, and maps, tokens or grids.
+Out of scope for this release: chat or sharing with players, encounters, a roll log, maps, tokens or grids, and the homunculus reading the board. Board access will be designed separately, likely as tools the homunculus calls when it needs a character or the initiative order, so the board isn't sent with every message.
 
 ## What the DM gets
 
 - **Prep / Play switch in the header.** Prep is `/` and `/chat/[id]`. Play is `/play`.
 - **One homunculus chat everywhere.** One reusable chat component holds one conversation. Prep shows it full page. On Play, a floating button at the bottom right opens it in a drawer on the right, with chat history for signed-in users. Switching modes keeps the conversation, any reply still streaming and the unsent draft.
-- **The homunculus sees the board.** Each request sends the party and the initiative order. The DM can ask whether a character carries rope (answered from the equipment on the character card until inventory exists), ask for a rule, or ask for a quick name or scene.
 - **Party overview.** The DM adds saved character cards to the party. Each one shows as a compact summary: name, species, class and level, AC, HP, conditions and Concentration. HP and conditions are edited in place. Selecting a summary opens the full card. The summary is one reusable component, so a future player app can show a player's own character and the rest of the party with it.
 - **Initiative drawer.** A drawer slides down from the top of the Play page during combat and closes away the rest of the time. It ranks the party and any monsters or NPCs the DM adds by name. Those can be marked hidden for a future player view.
 - **Dice roller.** An optional roller for the DM: quick dice, a modifier, advantage and disadvantage, and expressions such as `2d6+3` or `4d6kh3`. It shows the last result only. There is no log and nothing is shared.
 
 ## Data shapes
 
-All play types live in `lib/play/` and are parsed with Zod wherever they cross a boundary (localStorage, the chat request).
+All play types live in `lib/play/` and are parsed with Zod where they are read from localStorage.
 
 ```ts
 export const SRD_CONDITIONS = [
@@ -108,8 +107,7 @@ The board is saved in localStorage under `subsidm:play`, signed in or not, and r
 - A `HomunculusChatProvider` in `components/providers.tsx` owns the conversation: an AI SDK `Chat` instance (`useChat({ chat })`) and the draft input. Because it sits above the routes, navigating between Prep and Play doesn't reset it.
 - `/chat/[id]` opens that saved conversation in the provider. New Chat resets the provider and goes to `/`. That replaces today's `window.location.reload()`.
 - One `HomunculusChat` component renders the conversation with `layout: 'page' | 'drawer'`. The Prep pages use `page`. The Play drawer uses `drawer`, which scrolls inside its own container instead of the window.
-- Each send includes the current board in the request body. `app/api/chat/route.ts` parses it at the boundary and adds a short text rendering of the party and initiative order to the system prompt. That text includes each character's card fields, vitals, the round and the turn. Hidden combatants are included because only the DM reads the chat.
-- The mock model (`AI_MODEL=mock:dm`) answers a question about the party by naming the party members from the board, so the flow can be tested without spending tokens.
+- Chat requests are unchanged. The homunculus does not read the board in this release.
 
 ## UI
 
@@ -120,7 +118,7 @@ Play components live in `components/play/` and use plain HTML elements and Tailw
 
 ## Delivery
 
-Each PR stacks on the one before it and ends in its own check.
+Each of the 6 PRs stacks on the one before it and ends in its own check.
 
 | PR | Adds | Done when |
 |---|---|---|
@@ -130,7 +128,6 @@ Each PR stacks on the one before it and ends in its own check.
 | 4 | Board provider with localStorage, party overview, reusable character summary | party, HP and conditions survive reload |
 | 5 | Dice roller | quick dice, modifier, advantage, expressions and errors work in the browser |
 | 6 | Initiative drawer | add party and others, roll or type initiative, reorder ties, next and previous turn, hidden flag, end combat |
-| 7 | Board context in chat requests, route prompt, mock answer | the homunculus on Play names the party and the current turn |
 
 ## Verification
 
@@ -142,7 +139,7 @@ The final browser check runs signed out on the mock model:
 2. Switch to Play, add the character to the party, change HP and add a condition.
 3. Roll `4d6kh3` and a d20 with advantage.
 4. Open the initiative drawer, add a hidden monster, roll initiative and advance past a round.
-5. Ask the homunculus who is in the party.
+5. Open the homunculus drawer and ask for a quick name.
 6. Reload and confirm the board is still there.
 7. Switch to Prep and confirm the conversation and draft are intact.
 
