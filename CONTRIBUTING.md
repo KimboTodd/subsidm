@@ -1,3 +1,5 @@
+# Contributing
+
 Each kind of information has one home; link to it rather than repeating it.
 
 | Location | Holds |

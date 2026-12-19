@@ -42,6 +42,8 @@ See [Vercel's AWS federation guide](https://vercel.com/docs/oidc/aws) and [issue
 
 ## Bedrock permissions
 
+Production uses one Vercel OIDC role for chat and semantic rules search. Also attach the rules stack's `AppRetrievePolicyArn` policy to this role; see the [Rules Knowledge Base runbook](rules-knowledge-base.md).
+
 Attach this runtime policy to the role, substituting the account ID and the resource ID from the **actual default project ARN** in `us-east-1`. Confirm the inference-profile ARN and model ARNs from the selected profile before applying it. The app uses `bedrock:InvokeModelWithResponseStream`; add `bedrock:InvokeModel` to both statements only if the same role needs non-streaming inference. Keep console and profile discovery permissions on the operator identity.
 
 ```json

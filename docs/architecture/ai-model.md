@@ -17,8 +17,6 @@ Use **Nova 2 Lite** for card generation and ordinary chat. Measure tool choice, 
 | --- | --- | --- | --- |
 | [Nova 2 Lite](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-nova-2-lite.html) | `us.amazon.nova-2-lite-v1:0` | 1M / 64K | $0.33 / $2.75 |
 
-Nova Micro and Nova Lite are cheaper fallbacks to test against the same bar.
-
 Rates checked in December 2026 use Standard on-demand US geographic pricing, per [Bedrock pricing](https://aws.amazon.com/bedrock/pricing/) and the [N. Virginia price list](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json).
 
 ## How it works
