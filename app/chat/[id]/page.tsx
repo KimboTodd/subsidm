@@ -2,8 +2,8 @@ import { type Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 
 import { auth } from '@/auth';
-import { getChat } from '@/app/actions/chatActions';
-import { Chat } from '@/components/chat';
+import { loadChat } from '@/app/actions/chatActions';
+import { HomunculusChat } from '@/components/homunculus-chat';
 
 export interface ChatPageProps {
   params: Promise<{
@@ -15,16 +15,8 @@ export async function generateMetadata({
   params,
 }: ChatPageProps): Promise<Metadata> {
   const { id } = await params;
-  const session = await auth();
-
-  if (!session?.user) {
-    return {};
-  }
-
-  const chat = await getChat(id, session.user.id);
-  return {
-    title: chat?.title.toString().slice(0, 50) ?? 'Chat',
-  };
+  const chat = await loadChat(id);
+  return chat ? { title: chat.title.toString().slice(0, 50) } : {};
 }
 
 export default async function ChatPage({ params }: ChatPageProps) {
@@ -35,15 +27,16 @@ export default async function ChatPage({ params }: ChatPageProps) {
     redirect(`/sign-in?next=/chat/${id}`);
   }
 
-  const chat = await getChat(id, session.user.id);
+  const chat = await loadChat(id);
 
   if (!chat) {
     notFound();
   }
 
-  if (chat?.userId !== session?.user?.id) {
-    notFound();
-  }
-
-  return <Chat id={chat.id} initialMessages={chat.messages} />;
+  return (
+    <HomunculusChat
+      layout="page"
+      savedChat={{ id: chat.id, messages: chat.messages }}
+    />
+  );
 }
