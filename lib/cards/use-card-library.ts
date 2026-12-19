@@ -11,14 +11,27 @@ import type { Card } from './registry';
 
 interface CardLibraryState {
   cards: SavedCard[];
-  status: 'loading' | 'ready';
+  status: 'loading' | 'ready' | 'error';
+  retry(): void;
   save(card: Card, source?: CardSource): Promise<SavedCard>;
   remove(id: CardId): Promise<void>;
 }
 
 export const CardLibraryContext = createContext<CardLibraryState | null>(null);
 
+async function loadCards(library: CardLibrary): Promise<SavedCard[]> {
+  for (const delay of [500, 1500]) {
+    try {
+      return await library.list();
+    } catch {
+      await new Promise(resolve => setTimeout(resolve, delay));
+    }
+  }
+  return library.list();
+}
+
 export function useCardLibrary(signedIn: boolean): CardLibraryState {
+  const [attempt, setAttempt] = useState(0);
   const backend = useMemo(() => {
     const library: CardLibrary = signedIn
       ? { list: listCards, save: saveCard, remove: removeCard }
@@ -27,45 +40,73 @@ export function useCardLibrary(signedIn: boolean): CardLibraryState {
           save: (card, source) => createBrowserCardLibrary().save(card, source),
           remove: id => createBrowserCardLibrary().remove(id),
         };
-    let initial: Promise<SavedCard[]> | undefined;
+    let pending: Promise<SavedCard[]> | undefined;
+    let loaded: SavedCard[] | undefined;
+    let failed: { error: unknown } | undefined;
 
     return {
+      attempt,
       library,
-      load: () =>
-        (initial ??= Promise.resolve()
-          .then(() => library.list())
-          .catch(() => {
-            toast.error('Could not load saved cards.');
-            return [];
-          })),
+      load() {
+        if (loaded) return Promise.resolve(loaded);
+        if (failed) return Promise.reject(failed.error);
+        return (pending ??= loadCards(library).then(
+          cards => {
+            loaded = cards;
+            pending = undefined;
+            return cards;
+          },
+          error => {
+            failed = { error };
+            pending = undefined;
+            throw error;
+          },
+        ));
+      },
     };
-  }, [signedIn]);
+    // Each retry gets its own load state, like a change of library.
+  }, [signedIn, attempt]);
 
   const [snapshot, setSnapshot] = useState<{
     backend: typeof backend;
+    status: 'ready' | 'error';
     cards: SavedCard[];
   }>();
 
   useEffect(() => {
     let active = true;
-    void backend.load().then(cards => {
-      if (active) {
-        setSnapshot({ backend, cards });
-      }
-    });
+    void backend.load().then(
+      cards => {
+        if (active) setSnapshot({ backend, cards, status: 'ready' });
+      },
+      () => {
+        if (!active) return;
+        setSnapshot({ backend, cards: [], status: 'error' });
+        toast.error('Could not load saved cards.');
+      },
+    );
 
     return () => {
       active = false;
     };
   }, [backend]);
 
-  const ready = snapshot?.backend === backend;
-  const cards = ready ? snapshot.cards : [];
+  const currentSnapshot = snapshot?.backend === backend ? snapshot : undefined;
+  const cards = currentSnapshot?.cards ?? [];
+  const status = currentSnapshot?.status ?? 'loading';
+
+  function retry() {
+    if (status === 'error') {
+      setAttempt(current =>
+        current === backend.attempt ? current + 1 : current,
+      );
+    }
+  }
 
   function updateCards(update: (cards: SavedCard[]) => SavedCard[]) {
     setSnapshot(current =>
       current?.backend === backend
-        ? { backend, cards: update(current.cards) }
+        ? { ...current, cards: update(current.cards) }
         : current,
     );
   }
@@ -98,5 +139,5 @@ export function useCardLibrary(signedIn: boolean): CardLibraryState {
     }
   }
 
-  return { cards, status: ready ? 'ready' : 'loading', save, remove };
+  return { cards, status, retry, save, remove };
 }

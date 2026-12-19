@@ -18,7 +18,7 @@ export function SavedCards() {
   if (!library) {
     throw new Error('SavedCards requires a CardLibraryContext provider');
   }
-  const { cards, status, remove } = library;
+  const { cards, status, retry, remove } = library;
 
   return (
     <>
@@ -28,6 +28,15 @@ export function SavedCards() {
           <p className="text-sm text-muted-foreground" role="status">
             Checking my wall…
           </p>
+        ) : status === 'error' ? (
+          <div className="space-y-2">
+            <p role="alert" className="text-sm text-muted-foreground">
+              Couldn't load saved cards.
+            </p>
+            <Button type="button" variant="outline" size="sm" onClick={retry}>
+              Retry
+            </Button>
+          </div>
         ) : cards.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             Nothing pinned to my wall yet.

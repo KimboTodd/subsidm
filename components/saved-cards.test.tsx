@@ -46,10 +46,14 @@ const savedCard: SavedCard = {
   updatedAt: 1,
 };
 
-function renderSavedCards(cards: SavedCard[]) {
+function renderSavedCards(
+  cards: SavedCard[],
+  status: 'ready' | 'error' = 'ready',
+) {
   const library = {
     cards,
-    status: 'ready' as const,
+    status,
+    retry: vi.fn(),
     save: async () => savedCard,
     remove: async () => {},
   };
@@ -71,5 +75,12 @@ describe('SavedCards', () => {
 
   it('renders the in-character empty line when there are no cards', () => {
     expect(renderSavedCards([])).toContain('Nothing pinned to my wall yet.');
+  });
+
+  it('shows a load error and Retry instead of the empty wall', () => {
+    const html = renderSavedCards([], 'error');
+    expect(html).toContain('Couldn&#x27;t load saved cards.');
+    expect(html).toMatch(/<button[^>]*>Retry<\/button>/);
+    expect(html).not.toContain('Nothing pinned to my wall yet.');
   });
 });

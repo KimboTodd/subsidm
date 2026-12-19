@@ -84,6 +84,7 @@ function renderChatList(chatId?: string) {
   const library = {
     cards: [],
     status: 'ready' as const,
+    retry: vi.fn(),
     save: async () => savedCard,
     remove: async () => {},
   };

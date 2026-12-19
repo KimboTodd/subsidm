@@ -1,11 +1,12 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 
 import { loadChat } from '@/app/actions/chatActions';
 import { HomunculusChat } from '@/components/homunculus-chat';
 import { useHomunculusChat } from '@/components/homunculus-chat-provider';
+import { CardLibraryContext } from '@/lib/cards/use-card-library';
 
 import { DiceRoller } from './dice-roller';
 import { InitiativeDrawer } from './initiative-drawer';
@@ -26,6 +27,8 @@ export function PlayShell({
   const [historyError, setHistoryError] = useState(false);
   const { id, openChat } = useHomunculusChat();
   const router = useRouter();
+  const library = useContext(CardLibraryContext);
+  const libraryError = library?.status === 'error';
 
   const close = useCallback(() => {
     request.current += 1;
@@ -72,10 +75,23 @@ export function PlayShell({
     <section className="mx-auto w-full max-w-5xl flex-1 space-y-4 p-6 pb-24">
       <header className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-semibold">Play</h1>
-        <InitiativeDrawer chatOpen={open} />
+        {!libraryError && <InitiativeDrawer chatOpen={open} />}
       </header>
       <div className="grid items-start gap-6 md:grid-cols-[minmax(0,1fr)_20rem]">
-        <PartyOverview />
+        {libraryError ? (
+          <div className="space-y-2">
+            <p role="alert">Couldn't load your characters.</p>
+            <button
+              type="button"
+              className="rounded-md border px-3 py-1.5 text-sm hover:bg-muted"
+              onClick={library.retry}
+            >
+              Retry
+            </button>
+          </div>
+        ) : (
+          <PartyOverview />
+        )}
         <DiceRoller />
       </div>
       <button
