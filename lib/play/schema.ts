@@ -71,19 +71,13 @@ export function parseBoard(raw: unknown): Board {
   return parsed.success ? parsed.data : emptyBoard();
 }
 
-export function loadBoard(
-  storage: Pick<Storage, 'getItem'>,
-  savedCards: readonly Pick<SavedCard, 'id' | 'kind'>[],
-): Board {
-  let board: Board;
+export function readBoard(storage: Pick<Storage, 'getItem'>): Board {
   try {
     const serialized = storage.getItem(BOARD_STORAGE_KEY);
-    board = parseBoard(serialized === null ? null : JSON.parse(serialized));
+    return parseBoard(serialized === null ? null : JSON.parse(serialized));
   } catch {
     return emptyBoard();
   }
-
-  return pruneBoard(board, savedCards);
 }
 
 export function pruneBoard(

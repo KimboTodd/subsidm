@@ -8,7 +8,13 @@ import {
   boardReducer,
   type BoardAction,
 } from './board';
-import { BOARD_STORAGE_KEY, emptyBoard, loadBoard, parseBoard } from './schema';
+import {
+  BOARD_STORAGE_KEY,
+  emptyBoard,
+  parseBoard,
+  pruneBoard,
+  readBoard,
+} from './schema';
 import { seedVitals } from './vitals';
 
 const empty = { version: 1, party: [], combat: null };
@@ -34,7 +40,7 @@ it('reads version one boards and resets unreadable versions or invalid vitals', 
   }
 });
 
-it('loads saved characters and prunes party and initiative rows without a saved character', () => {
+it('reads stored party data and prunes party and initiative rows without a saved character', () => {
   const deleted = 'deleted-character' as CardId;
   const npc = 'saved-npc' as CardId;
   const other = addOtherCombatant('Goblin');
@@ -50,38 +56,36 @@ it('loads saved characters and prunes party and initiative rows without a saved 
     { type: 'next-turn' },
   ];
   const board = actions.reduce(boardReducer, emptyBoard());
-  const loaded = loadBoard(
+  const loaded = readBoard(
     {
       getItem: key =>
         key === BOARD_STORAGE_KEY ? JSON.stringify(board) : null,
     },
-    [
-      { id: cardId, kind: 'character' },
-      { id: npc, kind: 'npc' },
-    ],
   );
+  expect(loaded).toEqual(board);
+  const pruned = pruneBoard(loaded, [
+    { id: cardId, kind: 'character' },
+    { id: npc, kind: 'npc' },
+  ]);
 
-  expect(loaded.party).toEqual([
+  expect(pruned.party).toEqual([
     { cardId, vitals: seedVitals({ armorClass: 12, maxHp: 7 }) },
   ]);
-  expect(loaded.combat?.combatants).toEqual([
+  expect(pruned.combat?.combatants).toEqual([
     board.combat?.combatants[1],
     board.combat?.combatants[3],
   ]);
-  expect(loaded.combat?.turn).toBe(board.combat?.combatants[1].id);
+  expect(pruned.combat?.turn).toBe(board.combat?.combatants[1].id);
 });
 
 it('resets a missing, malformed, or unavailable storage value', () => {
-  expect(loadBoard({ getItem: () => null }, [])).toEqual(empty);
-  expect(loadBoard({ getItem: () => '{' }, [])).toEqual(empty);
+  expect(readBoard({ getItem: () => null })).toEqual(empty);
+  expect(readBoard({ getItem: () => '{' })).toEqual(empty);
   expect(
-    loadBoard(
-      {
-        getItem: () => {
-          throw new Error('Unavailable');
-        },
+    readBoard({
+      getItem: () => {
+        throw new Error('Unavailable');
       },
-      [],
-    ),
+    }),
   ).toEqual(empty);
 });
