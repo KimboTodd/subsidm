@@ -20,8 +20,10 @@
   "dependencies": {
     "@ai-sdk/openai": "^4.0.137",
     "@ai-sdk/react": "^4.0.205",
+    "@aws-sdk/client-bedrock-agent-runtime": "3.1194.0",
     "@upstash/redis": "^1.41.1",
     "@vercel/analytics": "2.0.1",
+    "@vercel/oidc-aws-credentials-provider": "4.0.5",
     "ai": "^7.1.9",
     "class-variance-authority": "0.7.1",
     "clsx": "^2.1.1",

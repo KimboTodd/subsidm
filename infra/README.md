@@ -69,8 +69,10 @@ aws bedrock-agent-runtime retrieve --region "$region" \
 ```
 
 Expect `rules-glossary/rules-definitions/prone-condition` among the results.
-Attach the output `AppRetrievePolicyArn` to the application identity for live
-lookups. Re-export into a fresh directory, sync, and start a new ingestion job
+For production lookups, attach the output `AppRetrievePolicyArn` to the same
+Vercel OIDC role used by Nova, set as `AWS_ROLE_ARN` in the app. Local app runs
+without that setting and live eval runs use the AWS SDK default credentials chain.
+Re-export into a fresh directory, sync, and start a new ingestion job
 when the bundled SRD changes. The sync command targets only the dedicated
 corpus bucket and removes objects absent from the new export.
 

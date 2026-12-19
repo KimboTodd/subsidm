@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 
 import { readRulePassages } from './corpus';
-import { evaluateHeldout, heldoutCases } from './heldout-eval';
+import { evaluateHeldout, heldoutCases, printRulesEval } from './heldout-eval';
 import { memoryRulesSource } from './memory';
 
 it('measures held-out retrieval without enforcing a hit-rate threshold', async () => {
@@ -13,20 +13,6 @@ it('measures held-out retrieval without enforcing a hit-rate threshold', async (
   expect(missingIds).toEqual([]);
 
   const report = await evaluateHeldout(memoryRulesSource());
-  for (const { input, results, top1, top3 } of report) {
-    const total = results.length;
-    const rate = (hits: number) =>
-      `${hits}/${total} (${((hits / total) * 100).toFixed(1)}%)`;
-    process.stdout.write(
-      `MiniSearch ${input}: top-1 ${rate(top1)}, top-3 ${rate(top3)}\n`,
-    );
-    if (process.env.RULES_EVAL_VERBOSE !== '1') continue;
-    for (const { query, expectedId, ids, rank } of results) {
-      if (rank !== 1) {
-        process.stdout.write(
-          `${rank ? `rank ${rank}` : 'top-3 miss'} | ${query} | expected ${expectedId} | got ${ids.join(', ')}\n`,
-        );
-      }
-    }
-  }
+  for (const result of report)
+    printRulesEval(`MiniSearch ${result.input}`, result);
 });
