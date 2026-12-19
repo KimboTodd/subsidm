@@ -106,10 +106,10 @@ it('summarizes synthetic card and text streams and marks an incomplete turn as f
       fullStream: [
         ...(expectedKind && toolName
           ? [
-              { type: 'tool-call', toolUseId: id, toolName },
+              { type: 'tool-call', toolCallId: id, toolName },
               {
                 type: 'tool-result',
-                toolUseId: id,
+                toolCallId: id,
                 toolName,
                 output: {
                   kind: expectedKind,
@@ -150,6 +150,79 @@ it('summarizes synthetic card and text streams and marks an incomplete turn as f
       outputTokens: 900,
       cold: { turns: 1, cardSamples: 1, finalReplySamples: 1 },
       warm: { turns: 49, cardSamples: 39, finalReplySamples: 48 },
+    },
+  });
+});
+
+it('counts rejected card tool calls as invalid even when a retry succeeds', async () => {
+  enableOfflineCheck();
+  credentials.mockResolvedValue({
+    accessKeyId: 'offline',
+    secretAccessKey: 'offline',
+  });
+  const invalidTurnId = qualificationTurns.find(
+    turn => turn.expectedKind !== null,
+  )?.id;
+
+  for (const { expectedKind, id } of qualificationTurns) {
+    const toolName = expectedKind && `create_${expectedKind}`;
+    const finishStep = {
+      type: 'finish-step',
+      usage: { inputTokens: 20, outputTokens: 10 },
+    };
+    streamText.mockReturnValueOnce({
+      fullStream: [
+        ...(expectedKind && toolName
+          ? [
+              ...(id === invalidTurnId
+                ? [
+                    {
+                      type: 'tool-call',
+                      toolCallId: 'bad',
+                      toolName,
+                      invalid: true,
+                    },
+                    {
+                      type: 'tool-error',
+                      toolCallId: 'bad',
+                      toolName,
+                      error: new Error('invalid'),
+                    },
+                  ]
+                : []),
+              { type: 'tool-call', toolCallId: id, toolName },
+              {
+                type: 'tool-result',
+                toolCallId: id,
+                toolName,
+                output: {
+                  kind: expectedKind,
+                  version: getCardType(expectedKind)?.version,
+                  data: cardFixtures[expectedKind],
+                },
+              },
+              finishStep,
+            ]
+          : []),
+        { type: 'start-step' },
+        { type: 'text-delta', text: 'At once, master.' },
+        finishStep,
+        { type: 'finish', finishReason: 'stop' },
+      ],
+    });
+  }
+
+  const report = await runNovaQualification();
+  expect(report).toMatchObject({
+    status: 'completed',
+    summary: {
+      passed: false,
+      checks: {
+        firstTryCards: true,
+        noInvalidCards: false,
+      },
+      firstTryCards: 39,
+      invalidCards: 1,
     },
   });
 });

@@ -54,6 +54,9 @@ async function measureTurn(
             argumentsValid: !('invalid' in part && part.invalid),
           });
           break;
+        case 'tool-error':
+          if (part.toolName.startsWith('create_')) invalidCards += 1;
+          break;
         case 'tool-result': {
           if (!part.toolName.startsWith('create_')) break;
           const parsed = parseCard(part.output);
