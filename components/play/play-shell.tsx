@@ -8,6 +8,7 @@ import { HomunculusChat } from '@/components/homunculus-chat';
 import { useHomunculusChat } from '@/components/homunculus-chat-provider';
 
 import { DiceRoller } from './dice-roller';
+import { InitiativeDrawer } from './initiative-drawer';
 import { PartyOverview } from './party-overview';
 
 export function PlayShell({
@@ -69,7 +70,10 @@ export function PlayShell({
 
   return (
     <section className="mx-auto w-full max-w-5xl flex-1 space-y-4 p-6 pb-24">
-      <h1 className="text-2xl font-semibold">Play</h1>
+      <header className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-2xl font-semibold">Play</h1>
+        <InitiativeDrawer chatOpen={open} />
+      </header>
       <div className="grid items-start gap-6 md:grid-cols-[minmax(0,1fr)_20rem]">
         <PartyOverview />
         <DiceRoller />
