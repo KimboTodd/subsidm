@@ -1,0 +1,289 @@
+// @vitest-environment jsdom
+
+import type { UIMessage } from 'ai';
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+
+import { HomunculusChat, type ChatLayout } from './homunculus-chat';
+import { HomunculusChatProvider } from './homunculus-chat-provider';
+import { initCharacterInput } from './initMessages';
+import { PlayShell } from './play/play-shell';
+import { PrepPlaySwitch } from './prep-play-switch';
+import { TooltipProvider } from './ui/tooltip';
+
+const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
+const pathname = vi.hoisted(() => ({ current: '/' }));
+const loadChat = vi.hoisted(() => vi.fn());
+
+vi.mock('next/navigation', () => ({
+  usePathname: () => pathname.current,
+  useRouter: () => router,
+}));
+
+vi.mock('@/app/actions/cardActions', () => ({
+  listCards: vi.fn(),
+  removeCard: vi.fn(),
+  saveCard: vi.fn(),
+}));
+
+vi.mock('@/app/actions/chatActions', () => ({ loadChat }));
+
+const savedChat = {
+  id: 'saved-chat',
+  title: 'Dungeon notes',
+  messages: [
+    {
+      id: 'message-1',
+      role: 'assistant',
+      parts: [{ type: 'text', text: 'The gate is locked.' }],
+    },
+  ] satisfies UIMessage[],
+};
+
+let container: HTMLDivElement;
+let root: Root;
+
+beforeEach(() => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
+  container = document.createElement('div');
+  document.body.appendChild(container);
+  root = createRoot(container);
+});
+
+afterEach(async () => {
+  await act(async () => root.unmount());
+  container.remove();
+  localStorage.clear();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+  vi.clearAllMocks();
+});
+
+async function renderChat(layout: ChatLayout, saved = false) {
+  await act(async () =>
+    root.render(
+      <TooltipProvider>
+        <HomunculusChatProvider>
+          <HomunculusChat
+            key={layout}
+            layout={layout}
+            savedChat={saved ? savedChat : undefined}
+          />
+        </HomunculusChatProvider>
+      </TooltipProvider>,
+    ),
+  );
+}
+
+function prompt() {
+  const textarea = container.querySelector('textarea');
+  if (!textarea) throw new Error('Expected a chat prompt');
+  return textarea;
+}
+
+async function draft(text: string) {
+  await act(async () => {
+    const textarea = prompt();
+    Object.getOwnPropertyDescriptor(
+      HTMLTextAreaElement.prototype,
+      'value',
+    )?.set?.call(textarea, text);
+    textarea.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+}
+
+async function click(label: string) {
+  const button = [...container.querySelectorAll('button')].find(
+    candidate => candidate.textContent?.trim() === label,
+  );
+  if (!button) throw new Error(`Missing button: ${label}`);
+  await act(async () => button.click());
+}
+
+it('keeps a saved conversation and unsent draft across Prep and drawer remounts', async () => {
+  await renderChat('page', true);
+  expect(container.textContent).toContain('The gate is locked.');
+  await draft('Who has the key?');
+
+  await renderChat('drawer');
+  expect(container.textContent).toContain('The gate is locked.');
+  expect(prompt().value).toBe('Who has the key?');
+
+  await renderChat('page', true);
+  expect(container.textContent).toContain('The gate is locked.');
+  expect(prompt().value).toBe('Who has the key?');
+});
+
+it('renders saved messages before the provider can run an effect', () => {
+  const html = renderToStaticMarkup(
+    <TooltipProvider>
+      <HomunculusChatProvider>
+        <HomunculusChat layout="page" savedChat={savedChat} />
+      </HomunculusChatProvider>
+    </TooltipProvider>,
+  );
+  expect(html).toContain('The gate is locked.');
+  expect(html).not.toContain('Hail, noble Dungeon Master!');
+});
+
+it('New Chat in the drawer clears the prior conversation and draft and opens Prep', async () => {
+  await renderChat('page', true);
+  await renderChat('drawer');
+  await draft('Who has the key?');
+  expect(prompt().value).toBe('Who has the key?');
+  await click('New Chat');
+
+  expect(router.push).toHaveBeenLastCalledWith('/');
+  expect(container.textContent).not.toContain('The gate is locked.');
+  expect(prompt().value).toBe(initCharacterInput);
+});
+
+it('continues a streamed reply when Prep is replaced by the drawer', async () => {
+  localStorage.setItem('ai-token', 'not valid JSON');
+  const requestBodies: unknown[] = [];
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (_url: string, options: RequestInit) => {
+      requestBodies.push(JSON.parse(String(options.body)));
+      return new Response(
+        new ReadableStream<Uint8Array>({
+          start(stream) {
+            const encoder = new TextEncoder();
+            const write = (data: object) =>
+              stream.enqueue(
+                encoder.encode(`data: ${JSON.stringify(data)}\n\n`),
+              );
+            finishReply = () => {
+              write({
+                type: 'text-delta',
+                id: 'reply',
+                delta: 'The key is upstairs.',
+              });
+              write({ type: 'text-end', id: 'reply' });
+              stream.enqueue(encoder.encode('data: [DONE]\n\n'));
+              stream.close();
+            };
+            write({ type: 'text-start', id: 'reply' });
+          },
+        }),
+        { headers: { 'content-type': 'text/event-stream' } },
+      );
+    }),
+  );
+  let finishReply: () => void = () => {
+    throw new Error('Expected a started reply');
+  };
+  await renderChat('page');
+  await draft('Where is the key?');
+  await click('Send message');
+  expect(container.textContent).toContain('Stop generating');
+
+  await renderChat('drawer');
+  await draft('My next question');
+  await act(async () => finishReply());
+
+  expect(container.textContent).toContain('Where is the key?');
+  expect(container.textContent).toContain('The key is upstairs.');
+  expect(prompt().value).toBe('My next question');
+  expect(requestBodies).toEqual([
+    {
+      id: expect.any(String),
+      messages: [expect.objectContaining({ role: 'user' })],
+      previewToken: null,
+      trigger: 'submit-message',
+    },
+  ]);
+});
+
+it('opens signed-in history in the drawer and hides history when signed out', async () => {
+  loadChat.mockResolvedValueOnce(null).mockResolvedValueOnce(savedChat);
+  async function render(signedIn: boolean) {
+    await act(async () =>
+      root.render(
+        <TooltipProvider>
+          <HomunculusChatProvider>
+            <PlayShell
+              signedIn={signedIn}
+              savedChats={
+                signedIn ? [{ id: savedChat.id, title: savedChat.title }] : []
+              }
+            />
+          </HomunculusChatProvider>
+        </TooltipProvider>,
+      ),
+    );
+  }
+  await render(false);
+  await click('Homunculus chat');
+  expect(container.textContent).not.toContain('History');
+
+  await render(true);
+  await click('History');
+  expect(router.refresh).toHaveBeenCalled();
+  expect(loadChat).not.toHaveBeenCalled();
+  await click('Dungeon notes');
+  expect(loadChat).toHaveBeenLastCalledWith(savedChat.id);
+  expect(container.querySelector('[role="alert"]')?.textContent).toBe(
+    'Could not load this chat.',
+  );
+  await click('Dungeon notes');
+  expect(container.textContent).toContain('The gate is locked.');
+});
+
+it('leaves the board interactive and restores focus when the drawer closes', async () => {
+  const editHp = vi.fn();
+  await act(async () =>
+    root.render(
+      <TooltipProvider>
+        <HomunculusChatProvider>
+          <button type="button" onClick={editHp}>
+            Edit HP
+          </button>
+          <PlayShell signedIn={false} savedChats={[]} />
+        </HomunculusChatProvider>
+      </TooltipProvider>,
+    ),
+  );
+  await click('Homunculus chat');
+  const drawer = container.querySelector('aside');
+  expect(drawer?.hidden).toBe(false);
+  await click('Edit HP');
+  expect(editHp).toHaveBeenCalledOnce();
+  expect(drawer?.hidden).toBe(false);
+  await act(async () =>
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })),
+  );
+  expect(drawer?.hidden).toBe(true);
+  expect(document.activeElement?.textContent).toBe('Homunculus chat');
+  await click('Homunculus chat');
+  await click('Close');
+  expect(drawer?.hidden).toBe(true);
+  expect(document.activeElement?.textContent).toBe('Homunculus chat');
+});
+
+it.each([
+  ['/', 'Prep'],
+  ['/chat/saved-chat', 'Prep'],
+  ['/play', 'Play'],
+])('links to both modes and marks %s as %s', async (path, active) => {
+  pathname.current = path;
+  await act(async () => root.render(<PrepPlaySwitch />));
+
+  const prep = container.querySelector('a[href="/"]');
+  const play = container.querySelector('a[href="/play"]');
+  expect(prep?.textContent).toBe('Prep');
+  expect(play?.textContent).toBe('Play');
+  expect(container.querySelector('[aria-current="page"]')?.textContent).toBe(
+    active,
+  );
+});

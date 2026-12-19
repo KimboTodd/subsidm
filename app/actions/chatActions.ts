@@ -1,7 +1,6 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { redirect } from 'next/navigation';
 
 import { auth } from '@/auth';
 import { toUIMessages } from '@/lib/ai/legacy-messages';
@@ -25,15 +24,16 @@ export async function getChats(userId?: string | null) {
   }
 }
 
-export async function getChat(id: string, userId: string) {
-  const chat = await store.get<Chat>('chat', id);
+export async function loadChat(id: string) {
+  const userId = (await auth())?.user?.id;
+  if (!userId || typeof id !== 'string' || !id) return null;
 
-  if (!chat || (userId && String(chat.userId) !== userId)) {
-    return null;
-  }
+  const chat = await store.get<Chat>('chat', id);
+  if (!chat || String(chat.userId) !== userId) return null;
 
   return {
-    ...chat,
+    id: chat.id,
+    title: chat.title,
     messages: toUIMessages(chat.messages ?? []),
   };
 }
@@ -74,7 +74,6 @@ export async function clearChats() {
   await store.removeAllByUser('chat', session.user.id);
 
   revalidatePath('/');
-  return redirect('/');
 }
 
 export async function getSharedChat(id: string) {

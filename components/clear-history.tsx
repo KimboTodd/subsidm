@@ -19,6 +19,8 @@ import {
 } from '@/components/ui/alert-dialog';
 import { IconSpinner } from '@/components/ui/icons';
 
+import { useHomunculusChat } from './homunculus-chat-provider';
+
 interface ClearHistoryProps {
   clearChats: () => ServerActionResult<void>;
 }
@@ -27,6 +29,7 @@ export function ClearHistory({ clearChats }: ClearHistoryProps) {
   const [open, setOpen] = React.useState(false);
   const [isPending, startTransition] = React.useTransition();
   const router = useRouter();
+  const { startNewChat } = useHomunculusChat();
 
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
@@ -59,6 +62,7 @@ export function ClearHistory({ clearChats }: ClearHistoryProps) {
                 }
 
                 setOpen(false);
+                startNewChat();
                 router.push('/');
               });
             }}

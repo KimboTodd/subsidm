@@ -6,7 +6,10 @@ import { ButtonScrollToBottom } from '@/components/button-scroll-to-bottom';
 import { IconRefresh, IconStop } from '@/components/ui/icons';
 import { FooterText } from '@/components/footer';
 
+import type { ChatLayout } from './homunculus-chat';
+
 export interface ChatPanelProps {
+  layout: ChatLayout;
   status: ChatStatus;
   stop: () => void;
   regenerate: () => void | Promise<void>;
@@ -17,6 +20,7 @@ export interface ChatPanelProps {
 }
 
 export function ChatPanel({
+  layout,
   status,
   stop,
   regenerate,
@@ -28,8 +32,14 @@ export function ChatPanel({
   const isGenerating = status === 'streaming' || status === 'submitted';
 
   return (
-    <div className="fixed inset-x-0 bottom-0 bg-linear-to-b from-muted/10 from-10% to-muted/30 to-50%">
-      <ButtonScrollToBottom />
+    <div
+      className={
+        layout === 'page'
+          ? 'fixed inset-x-0 bottom-0 bg-linear-to-b from-muted/10 from-10% to-muted/30 to-50%'
+          : 'shrink-0'
+      }
+    >
+      {layout === 'page' && <ButtonScrollToBottom />}
       <div className="mx-auto sm:max-w-2xl sm:px-4">
         <div className="flex h-10 items-center justify-center">
           {isGenerating ? (
