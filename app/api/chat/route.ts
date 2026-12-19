@@ -17,7 +17,6 @@ import { store } from '@/lib/storage';
 
 export async function POST(req: Request) {
   const json = await req.json();
-  const { previewToken } = json;
   const messages = (json.messages as UIMessage[]).filter(
     message => message.role !== 'system',
   );
@@ -31,7 +30,7 @@ export async function POST(req: Request) {
       .slice(0, 100) ?? '';
 
   const result = streamText({
-    model: getChatModel({ openaiApiKey: previewToken }),
+    model: getChatModel(),
     providerOptions: chatProviderOptions,
     system: SYSTEM_PROMPT,
     messages: await convertToModelMessages(messages),

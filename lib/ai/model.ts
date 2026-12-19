@@ -10,12 +10,12 @@ export const DEFAULT_MODEL = 'openai:gpt-5-mini';
 
 export const chatProviderOptions = { openai: { store: false } };
 
-export function getChatModel(opts?: { openaiApiKey?: string }): LanguageModel {
+export function getChatModel(): LanguageModel {
   const model = process.env.AI_MODEL ?? DEFAULT_MODEL;
   const roleArn = process.env.AWS_ROLE_ARN;
   const registry = createProviderRegistry({
     openai: createOpenAI({
-      apiKey: opts?.openaiApiKey || process.env.OPENAI_API_KEY,
+      apiKey: process.env.OPENAI_API_KEY,
     }),
     mock: createMockProvider(),
     ...(model.startsWith('bedrock:') && {

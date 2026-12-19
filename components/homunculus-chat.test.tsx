@@ -76,6 +76,7 @@ afterEach(async () => {
   await act(async () => root.unmount());
   container.remove();
   localStorage.clear();
+  vi.unstubAllEnvs();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   vi.clearAllMocks();
@@ -161,6 +162,38 @@ it('New Chat in the drawer clears the prior conversation and draft and opens Pre
   expect(prompt().value).toBe(initCharacterInput);
 });
 
+it.each([true, false])(
+  'cleans up only the legacy token key without reading it (present: %s)',
+  async hasToken => {
+    if (hasToken) localStorage.setItem('ai-token', 'legacy-value');
+    localStorage.setItem('subsidm:cards', 'saved cards');
+    const getItem = vi.spyOn(Storage.prototype, 'getItem');
+    const removeItem = vi.spyOn(Storage.prototype, 'removeItem');
+    vi.stubEnv('VERCEL_ENV', 'preview');
+
+    await renderChat('page');
+    expect(document.querySelector('input[type="password"]')).toBeNull();
+    await renderChat('drawer');
+    expect(document.querySelector('input[type="password"]')).toBeNull();
+
+    expect(removeItem).toHaveBeenCalledExactlyOnceWith('ai-token');
+    expect(getItem).not.toHaveBeenCalledWith('ai-token');
+    expect(localStorage.length).toBe(1);
+    expect(localStorage.getItem('subsidm:cards')).toBe('saved cards');
+  },
+);
+
+it('keeps chat usable if browser storage blocks token cleanup', async () => {
+  vi.spyOn(Storage.prototype, 'removeItem').mockImplementationOnce(() => {
+    throw new DOMException('Storage is blocked', 'SecurityError');
+  });
+
+  await renderChat('page');
+  await draft('Where is the key?');
+
+  expect(prompt().value).toBe('Where is the key?');
+});
+
 it('continues a streamed reply when Prep is replaced by the drawer', async () => {
   localStorage.setItem('ai-token', 'not valid JSON');
   const requestBodies: unknown[] = [];
@@ -212,10 +245,17 @@ it('continues a streamed reply when Prep is replaced by the drawer', async () =>
     {
       id: expect.any(String),
       messages: [expect.objectContaining({ role: 'user' })],
-      previewToken: null,
       trigger: 'submit-message',
     },
   ]);
+
+  await click('Regenerate response');
+  await act(async () => finishReply());
+  expect(requestBodies[1]).toEqual({
+    ...(requestBodies[0] as object),
+    trigger: 'regenerate-message',
+  });
+  expect(requestBodies).toHaveLength(2);
 });
 
 it('opens signed-in history in the drawer and hides history when signed out', async () => {
