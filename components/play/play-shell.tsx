@@ -7,6 +7,7 @@ import { loadChat } from '@/app/actions/chatActions';
 import { HomunculusChat } from '@/components/homunculus-chat';
 import { useHomunculusChat } from '@/components/homunculus-chat-provider';
 
+import { DiceRoller } from './dice-roller';
 import { PartyOverview } from './party-overview';
 
 export function PlayShell({
@@ -69,7 +70,10 @@ export function PlayShell({
   return (
     <section className="mx-auto w-full max-w-5xl flex-1 space-y-4 p-6 pb-24">
       <h1 className="text-2xl font-semibold">Play</h1>
-      <PartyOverview />
+      <div className="grid items-start gap-6 md:grid-cols-[minmax(0,1fr)_20rem]">
+        <PartyOverview />
+        <DiceRoller />
+      </div>
       <button
         ref={trigger}
         type="button"
