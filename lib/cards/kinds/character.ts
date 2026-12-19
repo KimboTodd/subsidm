@@ -62,6 +62,18 @@ const characterSchema = z
       .describe('Describe the character’s visible appearance.'),
     bio: z.string().describe('Summarize the character’s story.'),
     abilities: abilityScoresSchema,
+    armorClass: z
+      .number()
+      .int()
+      .positive()
+      .optional()
+      .describe('Set the character’s Armor Class with their listed equipment.'),
+    maxHp: z
+      .number()
+      .int()
+      .nonnegative()
+      .optional()
+      .describe('Set the character’s maximum Hit Points at their level.'),
     skills: z
       .array(z.string().describe('Name a skill.'))
       .describe('List the character’s skills.'),
@@ -86,6 +98,12 @@ export const characterCard = defineCardType({
     lines(
       `Level ${data.level} ${data.species} ${data.class}`,
       `STR ${data.abilities.strength} · DEX ${data.abilities.dexterity} · CON ${data.abilities.constitution} · INT ${data.abilities.intelligence} · WIS ${data.abilities.wisdom} · CHA ${data.abilities.charisma}`,
+      data.armorClass !== undefined
+        ? field('AC', String(data.armorClass))
+        : undefined,
+      data.maxHp !== undefined
+        ? field('Max HP', String(data.maxHp))
+        : undefined,
       field('Alignment', data.alignment),
       field('Background', data.background),
       field('Appearance', data.appearance),

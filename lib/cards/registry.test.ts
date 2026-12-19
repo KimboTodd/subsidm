@@ -55,6 +55,21 @@ describe('card registry', () => {
     ).toMatchObject({ ok: false, reason: 'invalid' });
   });
 
+  it.each([
+    { armorClass: 0 },
+    { armorClass: 12.5 },
+    { maxHp: -1 },
+    { maxHp: 7.5 },
+  ])('rejects invalid character vitals: %j', vitals => {
+    expect(
+      parseCard({
+        kind: 'character',
+        version: 1,
+        data: { ...cardFixtures.character, ...vitals },
+      }),
+    ).toMatchObject({ ok: false, reason: 'invalid' });
+  });
+
   it.each([null, 'not a card'])('does not throw for %s input', raw => {
     expect(() => parseCard(raw)).not.toThrow();
     expect(parseCard(raw)).toMatchObject({ ok: false, reason: 'invalid' });
@@ -185,5 +200,16 @@ describe('card registry', () => {
     });
 
     expect(text).not.toContain('**Secret:**');
+  });
+
+  it('includes character vitals in copied text', () => {
+    const text = cardToText({
+      kind: 'character',
+      version: 1,
+      data: cardFixtures.character,
+    });
+
+    expect(text).toContain('**AC:** 12');
+    expect(text).toContain('**Max HP:** 7');
   });
 });
