@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { act } from 'react';
+import { act, useEffect } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
@@ -32,7 +32,10 @@ let container: HTMLDivElement;
 let library: ReturnType<typeof useCardLibrary>;
 
 function Probe() {
-  library = useCardLibrary(true);
+  const current = useCardLibrary(true);
+  useEffect(() => {
+    library = current;
+  }, [current]);
   return null;
 }
 
@@ -98,9 +101,9 @@ it('reports the final failure once and loads cards on manual retry', async () =>
 it('rejects a save waiting on a failed library load', async () => {
   list.mockRejectedValue(failure);
   await mount();
-  const rejected = expect(library.save(character)).rejects.toBe(failure);
+  const rejected = library.save(character).catch((error: unknown) => error);
   await advance(2000);
-  await rejected;
+  expect(await rejected).toBe(failure);
   expect(save).not.toHaveBeenCalled();
   expect(list).toHaveBeenCalledTimes(3);
 });

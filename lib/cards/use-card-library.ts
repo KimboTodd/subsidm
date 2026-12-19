@@ -45,6 +45,7 @@ export function useCardLibrary(signedIn: boolean): CardLibraryState {
     let failed: { error: unknown } | undefined;
 
     return {
+      attempt,
       library,
       load() {
         if (loaded) return Promise.resolve(loaded);
@@ -95,7 +96,11 @@ export function useCardLibrary(signedIn: boolean): CardLibraryState {
   const status = currentSnapshot?.status ?? 'loading';
 
   function retry() {
-    if (status === 'error') setAttempt(current => current + 1);
+    if (status === 'error') {
+      setAttempt(current =>
+        current === backend.attempt ? current + 1 : current,
+      );
+    }
   }
 
   function updateCards(update: (cards: SavedCard[]) => SavedCard[]) {
