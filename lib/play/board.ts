@@ -22,7 +22,12 @@ export type BoardAction =
   | { type: 'start-combat' }
   | { type: 'end-combat' }
   | { type: 'add-party-combatant'; id: string; cardId: CardId }
-  | { type: 'add-other-combatant'; id: string; name: string }
+  | {
+      type: 'add-other-combatant';
+      id: string;
+      name: string;
+      details?: Partial<Omit<OtherDetails, 'name'>>;
+    }
   | {
       type: 'update-other-combatant';
       id: string;
@@ -37,8 +42,16 @@ export function addPartyCombatant(cardId: CardId): BoardAction {
   return { type: 'add-party-combatant', id: crypto.randomUUID(), cardId };
 }
 
-export function addOtherCombatant(name: string): BoardAction {
-  return { type: 'add-other-combatant', id: crypto.randomUUID(), name };
+export function addOtherCombatant(
+  name: string,
+  details?: Partial<Omit<OtherDetails, 'name'>>,
+): BoardAction {
+  return {
+    type: 'add-other-combatant',
+    id: crypto.randomUUID(),
+    name,
+    details,
+  };
 }
 
 function nextOrder(combat: Combat): number {
@@ -91,7 +104,8 @@ function reduceCombat(
     }
     case 'add-other-combatant': {
       const name = action.name.trim();
-      if (!name) return combat;
+      const initiativeBonus = action.details?.initiativeBonus ?? 0;
+      if (!name || !Number.isSafeInteger(initiativeBonus)) return combat;
       return {
         ...combat,
         combatants: [
@@ -102,9 +116,9 @@ function reduceCombat(
             id: action.id,
             initiative: null,
             order: nextOrder(combat),
-            initiativeBonus: 0,
-            hidden: false,
-            vitals: seedVitals(),
+            initiativeBonus,
+            hidden: action.details?.hidden ?? false,
+            vitals: action.details?.vitals ?? seedVitals(),
           },
         ],
       };
