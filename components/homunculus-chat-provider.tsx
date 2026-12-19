@@ -7,12 +7,10 @@ import {
   type ReactNode,
   useCallback,
   useContext,
+  useEffect,
   useRef,
   useState,
 } from 'react';
-import { z } from 'zod';
-
-import { useLocalStorage } from '@/lib/hooks/use-local-storage';
 
 import { initCharacterInput } from './initMessages';
 
@@ -27,26 +25,13 @@ type ChatContext = Pick<
 > & {
   input: string;
   setInput: (value: string) => void;
-  previewToken: string | null;
-  savePreviewToken: (value: string) => void;
-  previewTokenDialog: boolean;
-  setPreviewTokenDialog: (open: boolean) => void;
   openChat: (saved: SavedConversation) => void;
   startNewChat: () => void;
 };
 
 const HomunculusChatContext = createContext<ChatContext | null>(null);
-const previewTokenSchema = z.string().nullable();
 
 export function HomunculusChatProvider({ children }: { children: ReactNode }) {
-  const [previewToken, setPreviewToken] = useLocalStorage<string | null>(
-    'ai-token',
-    null,
-    previewTokenSchema,
-  );
-  const [previewTokenDialog, setPreviewTokenDialog] = useState(
-    process.env.VERCEL_ENV === 'preview',
-  );
   const [transport] = useState(
     () => new DefaultChatTransport({ api: '/api/chat' }),
   );
@@ -56,6 +41,14 @@ export function HomunculusChatProvider({ children }: { children: ReactNode }) {
   const activeChat = useRef(chat);
   const [input, setInput] = useState(initCharacterInput);
   const conversation = useChat({ chat });
+
+  useEffect(() => {
+    try {
+      localStorage.removeItem('ai-token');
+    } catch {
+      // Storage may be blocked by browser settings.
+    }
+  }, []);
 
   const openChat = useCallback(
     (saved: SavedConversation) => {
@@ -74,24 +67,12 @@ export function HomunculusChatProvider({ children }: { children: ReactNode }) {
     setInput(initCharacterInput);
   }, [openChat]);
 
-  function savePreviewToken(value: string) {
-    setPreviewToken(value);
-    setPreviewTokenDialog(false);
-  }
-
   return (
     <HomunculusChatContext.Provider
       value={{
         ...conversation,
-        sendMessage: message =>
-          conversation.sendMessage(message, { body: { previewToken } }),
-        regenerate: () => conversation.regenerate({ body: { previewToken } }),
         input,
         setInput,
-        previewToken,
-        savePreviewToken,
-        previewTokenDialog,
-        setPreviewTokenDialog,
         openChat,
         startNewChat,
       }}
