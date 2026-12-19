@@ -14,7 +14,7 @@
     "browser": true,
     "node": true
   },
-  "ignorePatterns": [".next/**", "next-env.d.ts"],
+  "ignorePatterns": [".next/**", "next-env.d.ts", "infra/**"],
   "rules": {
     "react/rules-of-hooks": "error",
     "react/exhaustive-deps": "warn",

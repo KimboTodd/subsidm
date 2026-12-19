@@ -1,22 +1,11 @@
-import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
 import { expect, it } from 'vitest';
 
-import { chunkMarkdown } from './chunk';
+import { readRulePassages } from './corpus';
 import { evaluateHeldout, heldoutCases } from './heldout-eval';
-import { corpusDirectory, corpusFiles, memoryRulesSource } from './memory';
+import { memoryRulesSource } from './memory';
 
 it('measures held-out retrieval without enforcing a hit-rate threshold', async () => {
-  const passages = (
-    await Promise.all(
-      corpusFiles.map(async file =>
-        chunkMarkdown(
-          file.slice(0, -3),
-          await readFile(join(corpusDirectory, file), 'utf8'),
-        ),
-      ),
-    )
-  ).flat();
+  const passages = await readRulePassages();
   const passageIds = new Set(passages.map(({ id }) => id));
   const missingIds = heldoutCases
     .map(({ expectedId }) => expectedId)

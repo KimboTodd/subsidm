@@ -4,7 +4,7 @@ import { expect, it } from 'vitest';
 
 import { SRD_ATTRIBUTION } from './attribution';
 import { chunkMarkdown, statBlockSections } from './chunk';
-import { corpusDirectory, corpusFiles } from './memory';
+import { corpusDirectory, corpusFiles } from './corpus';
 
 const statBlockSizeLine =
   /^_(?:Tiny|Small|Medium|Large|Huge|Gargantuan)\b[^_]*_\s*$/;

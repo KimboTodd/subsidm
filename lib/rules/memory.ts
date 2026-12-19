@@ -1,27 +1,8 @@
-import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
 import MiniSearch from 'minisearch';
 import { stemmer } from 'stemmer';
 
-import { chunkMarkdown } from './chunk';
+import { readRulePassages } from './corpus';
 import type { RulesSource } from './types';
-
-export const corpusDirectory = join(process.cwd(), 'data', 'srd-5.2.1');
-export const corpusFiles = [
-  'animals.md',
-  'character-creation.md',
-  'character-origins.md',
-  'classes.md',
-  'equipment.md',
-  'feats.md',
-  'gameplay-toolbox.md',
-  'magic-items.md',
-  'monsters-A-Z.md',
-  'monsters.md',
-  'playing-the-game.md',
-  'rules-glossary.md',
-  'spells.md',
-] as const;
 
 const stopWords = new Set(
   'a am an and are as at be been by can could did do does for from had has have how i if in is it me many my much of on or our should still than that the their them then there these they this to was we were what when where which who why will with would you your'.split(
@@ -78,16 +59,7 @@ function searchCoverageText(text: string): string {
 }
 
 async function buildIndex() {
-  const passages = (
-    await Promise.all(
-      corpusFiles.map(async file =>
-        chunkMarkdown(
-          file.slice(0, -3),
-          await readFile(join(corpusDirectory, file), 'utf8'),
-        ),
-      ),
-    )
-  ).flat();
+  const passages = await readRulePassages();
   const documents = passages.map(passage => {
     const firstLine = passage.text
       .split(/\r?\n/)

@@ -1,0 +1,25 @@
+{
+  "name": "subsidm-rules-infra",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@10.34.10",
+  "scripts": {
+    "synth": "cdk synth",
+    "type-check": "tsc --noEmit",
+    "test": "tsx --test test/*.test.ts",
+    "export:corpus": "tsx export-corpus.ts"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "2.279.0",
+    "constructs": "^10.4.2"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "aws-cdk": "2.1151.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2"
+  }
+}
