@@ -22,7 +22,8 @@ const BoardContext = createContext<{
 export function BoardProvider({ children }: { children: ReactNode }) {
   const library = useContext(CardLibraryContext);
   const [storedBoard, setStoredBoard] = useState<Board | null>(null);
-  const cards = library?.status === 'ready' ? library.cards : null;
+  const libraryReady = library?.status === 'ready';
+  const cards = libraryReady ? library.cards : null;
   const board = storedBoard && cards ? pruneBoard(storedBoard, cards) : null;
 
   useEffect(() => {
@@ -39,7 +40,7 @@ export function BoardProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (!storedBoard) return;
+    if (!storedBoard || !libraryReady) return;
     try {
       window.localStorage.setItem(
         BOARD_STORAGE_KEY,
@@ -48,7 +49,7 @@ export function BoardProvider({ children }: { children: ReactNode }) {
     } catch {
       // The board still works in memory when storage is unavailable.
     }
-  }, [storedBoard]);
+  }, [storedBoard, libraryReady]);
 
   function dispatch(action: BoardAction) {
     if (!cards) return;

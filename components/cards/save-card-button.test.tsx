@@ -44,6 +44,7 @@ function renderButton(cards: SavedCard[] = []) {
   const library = {
     cards,
     status: 'ready' as const,
+    retry: vi.fn(),
     save: vi.fn(async () => savedCard),
     remove: vi.fn(async () => {}),
   };

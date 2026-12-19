@@ -6,6 +6,12 @@ import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
+import { cardFixtures } from '@/lib/cards/fixtures';
+import { createSavedCard } from '@/lib/cards/store-library';
+import { BOARD_STORAGE_KEY, emptyBoard } from '@/lib/play/schema';
+import { applyDamage, seedVitals } from '@/lib/play/vitals';
+
+import { CardLibraryProvider } from './card-library-provider';
 import { HomunculusChat, type ChatLayout } from './homunculus-chat';
 import { HomunculusChatProvider } from './homunculus-chat-provider';
 import { initCharacterInput } from './initMessages';
@@ -17,6 +23,10 @@ import { TooltipProvider } from './ui/tooltip';
 const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
 const pathname = vi.hoisted(() => ({ current: '/' }));
 const loadChat = vi.hoisted(() => vi.fn());
+const { listCards, toastError } = vi.hoisted(() => ({
+  listCards: vi.fn(),
+  toastError: vi.fn(),
+}));
 
 vi.mock('next/navigation', () => ({
   usePathname: () => pathname.current,
@@ -24,12 +34,13 @@ vi.mock('next/navigation', () => ({
 }));
 
 vi.mock('@/app/actions/cardActions', () => ({
-  listCards: vi.fn(),
+  listCards,
   removeCard: vi.fn(),
   saveCard: vi.fn(),
 }));
 
 vi.mock('@/app/actions/chatActions', () => ({ loadChat }));
+vi.mock('react-hot-toast', () => ({ toast: { error: toastError } }));
 
 const savedChat = {
   id: 'saved-chat',
@@ -68,6 +79,7 @@ afterEach(async () => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   vi.clearAllMocks();
+  vi.useRealTimers();
 });
 
 async function renderChat(layout: ChatLayout, saved = false) {
@@ -274,6 +286,60 @@ it('leaves the board interactive and restores focus when the drawer closes', asy
   await click('Close');
   expect(drawer?.hidden).toBe(true);
   expect(document.activeElement?.textContent).toBe('Homunculus chat');
+});
+
+it('keeps the stored party intact during a card load error and restores it on Retry', async () => {
+  vi.useFakeTimers();
+  const saved = createSavedCard(
+    { kind: 'character', version: 1, data: cardFixtures.character },
+    'user',
+  );
+  const storedBoard = JSON.stringify(
+    {
+      ...emptyBoard(),
+      party: [
+        {
+          cardId: saved.id,
+          vitals: applyDamage(seedVitals(cardFixtures.character), 2),
+        },
+      ],
+    },
+    null,
+    2,
+  );
+  localStorage.setItem(BOARD_STORAGE_KEY, storedBoard);
+  listCards.mockRejectedValue(new Error('Unavailable'));
+  await act(async () =>
+    root.render(
+      <TooltipProvider>
+        <HomunculusChatProvider>
+          <CardLibraryProvider signedIn>
+            <BoardProvider>
+              <PlayShell signedIn savedChats={[]} />
+            </BoardProvider>
+          </CardLibraryProvider>
+        </HomunculusChatProvider>
+      </TooltipProvider>,
+    ),
+  );
+  await act(async () => vi.advanceTimersByTimeAsync(2000));
+
+  expect(container.textContent).toContain("Couldn't load your characters.");
+  expect(container.textContent).not.toMatch(
+    /Party overview|Start combat|Open initiative/,
+  );
+  expect(container.textContent).toContain('Dice roller');
+  expect(container.textContent).toContain('Homunculus chat');
+  expect(localStorage.getItem(BOARD_STORAGE_KEY)).toBe(storedBoard);
+
+  listCards.mockResolvedValue([saved]);
+  await click('Retry');
+  expect(container.textContent).not.toContain("Couldn't load your characters.");
+  expect(container.textContent).toContain(saved.title);
+  const hp = [...container.querySelectorAll('label')].find(
+    label => label.textContent === 'Current HP',
+  )?.control;
+  expect(hp).toHaveProperty('value', '5');
 });
 
 it.each([
