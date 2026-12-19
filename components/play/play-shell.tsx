@@ -7,6 +7,8 @@ import { loadChat } from '@/app/actions/chatActions';
 import { HomunculusChat } from '@/components/homunculus-chat';
 import { useHomunculusChat } from '@/components/homunculus-chat-provider';
 
+import { PartyOverview } from './party-overview';
+
 export function PlayShell({
   signedIn,
   savedChats,
@@ -65,8 +67,9 @@ export function PlayShell({
   }
 
   return (
-    <section className="mx-auto w-full max-w-5xl flex-1 p-6">
+    <section className="mx-auto w-full max-w-5xl flex-1 space-y-4 p-6 pb-24">
       <h1 className="text-2xl font-semibold">Play</h1>
+      <PartyOverview />
       <button
         ref={trigger}
         type="button"

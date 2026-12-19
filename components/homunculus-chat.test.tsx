@@ -9,6 +9,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { HomunculusChat, type ChatLayout } from './homunculus-chat';
 import { HomunculusChatProvider } from './homunculus-chat-provider';
 import { initCharacterInput } from './initMessages';
+import { BoardProvider } from './play/board-provider';
 import { PlayShell } from './play/play-shell';
 import { PrepPlaySwitch } from './prep-play-switch';
 import { TooltipProvider } from './ui/tooltip';
@@ -212,12 +213,14 @@ it('opens signed-in history in the drawer and hides history when signed out', as
       root.render(
         <TooltipProvider>
           <HomunculusChatProvider>
-            <PlayShell
-              signedIn={signedIn}
-              savedChats={
-                signedIn ? [{ id: savedChat.id, title: savedChat.title }] : []
-              }
-            />
+            <BoardProvider>
+              <PlayShell
+                signedIn={signedIn}
+                savedChats={
+                  signedIn ? [{ id: savedChat.id, title: savedChat.title }] : []
+                }
+              />
+            </BoardProvider>
           </HomunculusChatProvider>
         </TooltipProvider>,
       ),
@@ -249,7 +252,9 @@ it('leaves the board interactive and restores focus when the drawer closes', asy
           <button type="button" onClick={editHp}>
             Edit HP
           </button>
-          <PlayShell signedIn={false} savedChats={[]} />
+          <BoardProvider>
+            <PlayShell signedIn={false} savedChats={[]} />
+          </BoardProvider>
         </HomunculusChatProvider>
       </TooltipProvider>,
     ),

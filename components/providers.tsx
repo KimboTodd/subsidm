@@ -8,6 +8,7 @@ import {
 
 import { CardLibraryProvider } from '@/components/card-library-provider';
 import { HomunculusChatProvider } from '@/components/homunculus-chat-provider';
+import { BoardProvider } from '@/components/play/board-provider';
 import { TooltipProvider } from '@/components/ui/tooltip';
 
 interface ProvidersProps extends ThemeProviderProps {
@@ -19,7 +20,9 @@ export function Providers({ children, signedIn, ...props }: ProvidersProps) {
     <NextThemesProvider {...props}>
       <TooltipProvider>
         <CardLibraryProvider signedIn={signedIn}>
-          <HomunculusChatProvider>{children}</HomunculusChatProvider>
+          <HomunculusChatProvider>
+            <BoardProvider>{children}</BoardProvider>
+          </HomunculusChatProvider>
         </CardLibraryProvider>
       </TooltipProvider>
     </NextThemesProvider>
