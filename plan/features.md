@@ -12,6 +12,7 @@ Status: **Done**, **Next** (being built), **Later** (planned) or **Future** (wan
 | Saved cards, in the browser and synced when signed in | Done |
 | Rules lookup that quotes the 2024 5e SRD 5.2.1 | Done |
 | Campaigns that group chats and cards and hold game context | Next |
+| [Semantic SRD search with Amazon Bedrock Knowledge Bases](rules-semantic-search.md) | Later |
 | Player sheets: the DM sees each player's stats at a glance | Later |
 | Player inventory: the DM sees what items exist across the party | Later |
 | Play mode: party overview, initiative and dice roller | Next |
