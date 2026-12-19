@@ -52,9 +52,14 @@ export function BoardProvider({ children }: { children: ReactNode }) {
 
   function dispatch(action: BoardAction) {
     if (!cards) return;
-    setStoredBoard(current =>
-      current ? boardReducer(current, action) : current,
-    );
+    setStoredBoard(current => {
+      if (!current) return current;
+      const visible = pruneBoard(current, cards);
+      const next = boardReducer(visible, action);
+      const shown = new Set(visible.party.map(member => member.cardId));
+      const hidden = current.party.filter(member => !shown.has(member.cardId));
+      return { ...next, party: [...next.party, ...hidden] };
+    });
   }
 
   return (
