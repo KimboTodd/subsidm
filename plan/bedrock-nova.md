@@ -1,11 +1,11 @@
 # Move chat generation to Amazon Nova on Bedrock
 
-## Open decisions
+## Settled decisions
 
-1. **Model and release bar:** Start with Nova 2 Lite, reasoning off. Approve the proposed card reliability and table latency targets below before cutover. Only evaluate a cheaper model if it meets the same bar.
-2. **AWS account and geography:** Choose the AWS account and approved inference geography. Start with Vercel `iad1`, Bedrock `us-east-1` and the US geographic profile if US processing is appropriate.
-3. **Authentication and paid testing:** Use Vercel OIDC with a production-only role and keep ordinary previews on `mock:dm`. Decide whether to provision a separate, protected Vercel project and role for the manual paid smoke test.
-4. **Spend:** Set the monthly AWS Budget and alert recipients before enabling Nova in production. Start on Standard on-demand pricing.
+1. **Model and release bar:** Nova 2 Lite with reasoning off and the release bar below are approved. Only evaluate a cheaper model against the same bar.
+2. **Region and profile:** Use Bedrock `us-east-1` and the US geographic inference profile `us.amazon.nova-2-lite-v1:0`. Revisit the choice at cutover if needed.
+3. **Authentication and paid testing:** Use a production-only Vercel OIDC role. Preview already uses `mock:dm` in Vercel. No separate smoke project for now.
+4. **Spend:** Start on Standard on-demand pricing. Before cutover, configure an AWS Cost Anomaly Detection AWS services monitor (`DIMENSIONAL`, `SERVICE`) and a `DAILY` summary to `kimtoddsemail@gmail.com` for anomalies with at least $10 in total cost impact. The owner can change this default. See the [runbook](../docs/bedrock-nova-runbook.md#spend-monitoring). This reports spend; it does not cap it.
 
 ## Model recommendation
 
@@ -39,7 +39,6 @@ Rates checked December 2026 for standard on-demand text from N. Virginia using t
 | --- | --- | --- |
 | Vercel Production, OIDC | `AI_MODEL=bedrock:us.amazon.nova-2-lite-v1:0`, `AWS_REGION=us-east-1`, `AWS_ROLE_ARN=arn:aws:iam::<ACCOUNT_ID>:role/<ROLE_NAME>` | None. Vercel supplies the OIDC token; don't set `VERCEL_OIDC_TOKEN` manually. |
 | Vercel Preview and normal local/CI | `AI_MODEL=mock:dm` | None; no Bedrock role or credentials. |
-| Separate protected Vercel smoke project, if approved | Same three variables as Production, with its own role ARN and trust restricted to that project's deployment environment | None. |
 | Optional local or other Node host, live | Same `AI_MODEL` and `AWS_REGION`; use the [AWS SDK Node credential chain](https://docs.aws.amazon.com/sdk-for-javascript/v3/developer-guide/setting-credentials-node.html), e.g. local SSO with `AWS_PROFILE=<PROFILE_NAME>` or the host's workload role | None for SSO or workload roles. If credentials must be injected, use `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`, plus `AWS_SESSION_TOKEN` for temporary credentials, from the host's secret store. |
 
 Pass `awsCredentialsProvider({ roleArn })` from `@vercel/oidc-aws-credentials-provider` as Bedrock's `credentialProvider` for the OIDC path. It exchanges the request's Vercel token for temporary AWS credentials. In other Node deployments pass `fromNodeProviderChain()` from `@aws-sdk/credential-providers` through the same option. Resolve credentials through the function rather than capturing an OIDC token at build time. [Vercel's OIDC reference](https://vercel.com/docs/oidc/reference) describes the request token and [AI SDK's provider docs](https://ai-sdk.dev/providers/ai-sdk-providers/amazon-bedrock) describe the callback and AWS environment variables. Prefer federation to IAM access keys on Vercel: no long-lived secret to provision or rotate. Do not configure `AWS_BEARER_TOKEN_BEDROCK` on the SigV4 paths. Existing sign-in and storage variables are unchanged.
@@ -55,7 +54,7 @@ Pass `awsCredentialsProvider({ roleArn })` from `@vercel/oidc-aws-credentials-pr
 - **CI spends zero tokens.** Keep the Vitest mock and card registry/tool suites; exercise all five `create_<kind>` tools, invalid input, text-only replies and previous tool results. Run tests and build with `AI_MODEL=mock:dm` and without model credentials (`AI_MODEL=mock:dm pnpm test`, `AI_MODEL=mock:dm pnpm build`), plus the normal pnpm lint and type checks.
 - Add offline Bedrock adapter tests with a stubbed credential callback and fetch, using synthetic or sanitized ConverseStream event fixtures. Assert the full profile ID and Region in the request, system message and typed tool schemas, streamed tool call and successful validated output, then the follow-up request with the tool result and streamed text. Cover malformed tool input, throttling or auth failure without successful card output, and branch selection without calling STS or Bedrock on `mock:dm`. An offline fixture verifies protocol mapping, not model reliability.
 - **Manual, opt-in only:** use an approved live environment with synthetic game prompts. Run the same 50 prompt turns per candidate: at least eight per card kind (direct asks, indirect asks and follow-ups with prior card results) and ten text-only turns. Include longer histories, nested fields and turns that request an iteration on an older card. Verify the saved transcript and ability to save a rendered card on the selected Vercel deployment. Record first schema-valid card time, final reply time, token totals, correct tool and argument validity, and whether follow-up text stays in character without repeating the card. Track cold and warm requests separately.
-- **Proposed cutover bar:** at least 95% of card prompts produce the correct schema-valid card on the first try; all text-only prompts stay text-only; no invalid card renders; manually accept the homunculus voice and save/reload behavior. Target p95 of **5 seconds to the card** and **8 seconds to the final reply** on the warm deployment, and report cold starts separately. This small sample is a release check, not a service-level guarantee. If no tested model meets the bar, keep previews mocked and do not switch production to an unqualified model.
+- **Approved cutover bar:** at least 95% of card prompts produce the correct schema-valid card on the first try; all text-only prompts stay text-only; no invalid card renders; manually accept the homunculus voice and save/reload behavior. Target p95 of **5 seconds to the card** and **8 seconds to the final reply** on the warm deployment, and report cold starts separately. This small sample is a release check, not a service-level guarantee. If no tested model meets the bar, keep previews mocked and do not switch production to an unqualified model.
 
 ## Small topic PRs
 
@@ -74,6 +73,6 @@ During cutover, pause or revert the deployment/configuration if the checks fail.
 | --- | --- |
 | Wrong tool or bad arguments; loss of persona | Use all five schemas and the text-only path in the release check. Improve descriptions or prompts first if failures repeat; don't loosen validation to reach the bar. |
 | Table latency | Measure full two-step time and first usable card, not just time to first token. Start with reasoning off, co-locate the function and Bedrock entry point, and use bounded retry behavior for transient failures. |
-| Rising per-card cost in long chats | Measure both steps, set AWS Budget alerts (not a spend cap), and review token use and retries before considering history trimming or caching. The 1M context window is capacity, not a target. |
+| Rising per-card cost in long chats | Measure both steps, set up AWS Cost Anomaly Detection (not a spend cap), and review token use and retries before considering history trimming or caching. The 1M context window is capacity, not a target. |
 | Region availability or throttling | Confirm the profile, source/destination Regions and quotas in the target account. Troubleshoot route availability or quota before increasing retries. |
 | SDK/provider and model lifecycle churn | Lock and test upgrades with Converse fixtures. Recheck AWS model cards and repeat the manual release check before changing a production model ID or provider major version. |
