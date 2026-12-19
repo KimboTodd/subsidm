@@ -56,12 +56,9 @@ it('reads stored party data and prunes party and initiative rows without a saved
     { type: 'next-turn' },
   ];
   const board = actions.reduce(boardReducer, emptyBoard());
-  const loaded = readBoard(
-    {
-      getItem: key =>
-        key === BOARD_STORAGE_KEY ? JSON.stringify(board) : null,
-    },
-  );
+  const loaded = readBoard({
+    getItem: key => (key === BOARD_STORAGE_KEY ? JSON.stringify(board) : null),
+  });
   expect(loaded).toEqual(board);
   const pruned = pruneBoard(loaded, [
     { id: cardId, kind: 'character' },

@@ -152,9 +152,9 @@ it('prunes unavailable characters from the overview without deleting their store
   await render();
 
   expect(container.textContent).toContain(character.data.name);
-  expect(container.querySelectorAll('button[aria-label^="Remove "]')).toHaveLength(
-    1,
-  );
+  expect(
+    container.querySelectorAll('button[aria-label^="Remove "]'),
+  ).toHaveLength(1);
   expect(readSavedBoard().party.map(member => member.cardId)).toEqual([
     saved.id,
     deleted.id,
@@ -184,9 +184,9 @@ it('preserves stored vitals for party members missing from the browser library',
   await render();
 
   expect(container.textContent).toContain(character.data.name);
-  expect(container.querySelectorAll('button[aria-label^="Remove "]')).toHaveLength(
-    1,
-  );
+  expect(
+    container.querySelectorAll('button[aria-label^="Remove "]'),
+  ).toHaveLength(1);
   field('HP amount').value = '2';
   await click('Damage');
 
