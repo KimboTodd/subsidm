@@ -15,7 +15,7 @@ Status: **Done**, **Next** (being built), **Later** (planned) or **Future** (wan
 | [Semantic SRD search with Amazon Bedrock Knowledge Bases](rules-semantic-search.md) | Later |
 | Player sheets: the DM sees each player's stats at a glance | Later |
 | Player inventory: the DM sees what items exist across the party | Later |
-| Play mode: party overview, initiative and dice roller | Next |
-| Prep and play modes, with the homunculus chat on both | Next |
+| Play mode: party overview, initiative and dice roller | Done ([#29](https://github.com/KimboTodd/subsidm/pull/29), [#30](https://github.com/KimboTodd/subsidm/pull/30), [#32](https://github.com/KimboTodd/subsidm/pull/32), [#33](https://github.com/KimboTodd/subsidm/pull/33), [#34](https://github.com/KimboTodd/subsidm/pull/34)) |
+| Prep and play modes, with the homunculus chat on both | Done ([#31](https://github.com/KimboTodd/subsidm/pull/31)) |
 | Homunculus tools that look up the board and everything the DM has saved for the game | Later |
 | Player-facing app: shared dice, initiative, inventory and health | Future |

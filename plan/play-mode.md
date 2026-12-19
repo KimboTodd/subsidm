@@ -1,5 +1,7 @@
 # Play mode: party overview, initiative and dice
 
+Status: **Shipped**.
+
 Play mode is the page a Dungeon Master keeps open at the table during a 2024 D&D session (SRD 5.2.1). Prep stays the page for brainstorming, generating cards and writing notes with the homunculus. The players sit at the same table and use real dice, so play mode serves the DM only. Nothing in it is shared with players yet.
 
 Out of scope for this release: chat or sharing with players, encounters, a roll log, maps, tokens or grids, and the homunculus reading the board. Board access will be designed separately as tools the homunculus calls when it needs them, so the board isn't sent with every message. Those tools will reach the live board and everything the DM has saved for the game.
@@ -118,16 +120,16 @@ Play components live in `components/play/` and use plain HTML elements and Tailw
 
 ## Delivery
 
-Each of the 6 PRs stacks on the one before it and ends in its own check.
+All six layers shipped in stacked PRs.
 
-| PR | Adds | Done when |
-|---|---|---|
-| 1 | Optional `armorClass` and `maxHp` on character cards, fixture, card view, prompt | old saved cards still parse; the mock character card shows AC and HP |
-| 2 | `lib/play/`: types, dice parser and roller, vitals math, initiative reducer, board schema | unit tests cover parsing, keep and drop, advantage, HP math, tie order, turn wrap and turn kept across add and remove |
-| 3 | `HomunculusChatProvider`, one `HomunculusChat` component, `/play` route, header Prep / Play switch, floating button and right drawer with history | a conversation and its draft survive Prep → Play → Prep; New Chat starts fresh from any page |
-| 4 | Board provider with localStorage, party overview, reusable character summary | party, HP and conditions survive reload |
-| 5 | Dice roller | quick dice, modifier, advantage, expressions and errors work in the browser |
-| 6 | Initiative drawer | add party and others, roll or type initiative, reorder ties, next and previous turn, hidden flag, end combat |
+| Layer | Adds | Done when | Status |
+|---|---|---|---|
+| 1 | Optional `armorClass` and `maxHp` on character cards, fixture, card view, prompt | old saved cards still parse; the mock character card shows AC and HP | Done ([#29](https://github.com/KimboTodd/subsidm/pull/29)) |
+| 2 | `lib/play/`: types, dice parser and roller, vitals math, initiative reducer, board schema | unit tests cover parsing, keep and drop, advantage, HP math, tie order, turn wrap and turn kept across add and remove | Done ([#30](https://github.com/KimboTodd/subsidm/pull/30)) |
+| 3 | `HomunculusChatProvider`, one `HomunculusChat` component, `/play` route, header Prep / Play switch, floating button and right drawer with history | a conversation and its draft survive Prep → Play → Prep; New Chat starts fresh from any page | Done ([#31](https://github.com/KimboTodd/subsidm/pull/31)) |
+| 4 | Board provider with localStorage, party overview, reusable character summary | party, HP and conditions survive reload | Done ([#32](https://github.com/KimboTodd/subsidm/pull/32)) |
+| 5 | Dice roller | quick dice, modifier, advantage, expressions and errors work in the browser | Done ([#33](https://github.com/KimboTodd/subsidm/pull/33)) |
+| 6 | Initiative drawer | add party and others, roll or type initiative, reorder ties, next and previous turn, hidden flag, end combat | Done ([#34](https://github.com/KimboTodd/subsidm/pull/34)) |
 
 ## Verification
 
@@ -140,7 +142,13 @@ The final browser check runs signed out on the mock model:
 3. Roll `4d6kh3` and a d20 with advantage.
 4. Open the initiative drawer, add a hidden monster, roll initiative and advance past a round.
 5. Open the homunculus drawer and ask for a quick name.
-6. Reload and confirm the board is still there.
-7. Switch to Prep and confirm the conversation and draft are intact.
+6. Leave an unsent draft, then switch to Prep and confirm the conversation and draft are intact.
+7. Switch back to Play, reload and confirm the board is still there.
 
-Signed-in chat history in the drawer needs GitHub login and Upstash credentials to test in the browser.
+## Known gaps
+
+- Monster and NPC HP shows in the initiative drawer but can't be edited there.
+- The homunculus chat and draft survive switching between Prep and Play, but not a hard reload.
+- Signed-in chat history was covered only by automated tests. GitHub OAuth and Upstash keys weren't available for browser testing.
+- The board and chat don't sync across browser tabs. That's out of scope: one DM uses one tab.
+- Review fixes are pending in [#36](https://github.com/KimboTodd/subsidm/pull/36).
