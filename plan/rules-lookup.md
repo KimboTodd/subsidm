@@ -200,7 +200,7 @@ PRs 1 and 2 touch separate files and can run in parallel.
 
 ## Later
 
-- Upstash Redis Search adapter, if golden queries or real use show paraphrased questions missing (D1).
+- [Semantic rules search with a Bedrock Knowledge Base](rules-semantic-search.md), if real use shows paraphrased queries missing. Upstash Redis Search remains an alternative (D1).
 - A `/rules` quick-search box that calls `rules.search` directly with no model call, for play mode.
 - House rules that the DM adds alongside the SRD, scoped to a campaign.
 - An MCP adapter, if a well-kept hosted SRD 5.2.1 server appears.
@@ -214,7 +214,7 @@ PRs 1 and 2 touch separate files and can run in parallel.
 | Data quality | Conversion errors in the upstream Markdown | Pin the commit, spot-check high-traffic rules against the PDF, and use the golden queries |
 | Freshness | WotC publishes errata or a new SRD | Update the pinned copy and `NOTICE.md` in one PR, then rerun the golden queries |
 | Cost | An extra model step per rules question | Short passages (at most 4), and `stepCountIs(3)` |
-| Quality | The model sends whole sentences, which rank poorly | The tool description asks for rule terms. The golden queries catch regressions. Upstash hybrid search is the fallback (D1). |
+| Quality | The model sends whole sentences, which rank poorly | The tool description asks for rule terms. The golden queries catch regressions. See the [semantic search plan](rules-semantic-search.md) if real queries miss. |
 
 ## Not verified yet
 
