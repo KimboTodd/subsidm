@@ -7,7 +7,9 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { CardLibraryProvider } from '@/components/card-library-provider';
 import { createBrowserCardLibrary } from '@/lib/cards/browser-library';
 import { cardFixtures } from '@/lib/cards/fixtures';
+import type { CardId } from '@/lib/cards/library';
 import { BOARD_STORAGE_KEY, emptyBoard, parseBoard } from '@/lib/play/schema';
+import type { Board, Vitals } from '@/lib/play/types';
 import { applyDamage, seedVitals } from '@/lib/play/vitals';
 
 import { BoardProvider } from './board-provider';
@@ -38,7 +40,7 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
-async function render() {
+async function render(initialBoard?: Board) {
   const card = await createBrowserCardLibrary().save({
     kind: 'character',
     version: 1,
@@ -46,12 +48,14 @@ async function render() {
   });
   localStorage.setItem(
     BOARD_STORAGE_KEY,
-    JSON.stringify({
-      ...emptyBoard(),
-      party: [
-        { cardId: card.id, vitals: applyDamage(seedVitals(character), 2) },
-      ],
-    }),
+    JSON.stringify(
+      initialBoard ?? {
+        ...emptyBoard(),
+        party: [
+          { cardId: card.id, vitals: applyDamage(seedVitals(character), 2) },
+        ],
+      },
+    ),
   );
   await act(async () =>
     root.render(
@@ -171,6 +175,74 @@ it('wraps rounds in both directions, collapses without ending, and preserves par
   expect(input('Current HP').value).toBe('5');
   await click('Start combat');
   expect(rows()).toHaveLength(0);
+});
+
+it('skips hidden party combatants when advancing turns and preserves their vitals', async () => {
+  const missingCardId = 'missing-character' as CardId;
+  const firstOtherId = '00000000-0000-4000-8000-000000000001';
+  const hiddenPartyId = '00000000-0000-4000-8000-000000000002';
+  const secondOtherId = '00000000-0000-4000-8000-000000000003';
+  const missingVitals: Vitals = {
+    ...seedVitals(),
+    hp: { current: 4, max: 8, temp: 1 },
+    conditions: ['poisoned'],
+    exhaustion: 2,
+  };
+  const initialBoard: Board = {
+    ...emptyBoard(),
+    party: [{ cardId: missingCardId, vitals: missingVitals }],
+    combat: {
+      round: 1,
+      turn: firstOtherId,
+      combatants: [
+        {
+          kind: 'other',
+          id: firstOtherId,
+          name: 'Goblin',
+          initiative: 20,
+          order: 0,
+          initiativeBonus: 0,
+          hidden: false,
+          vitals: seedVitals(),
+        },
+        {
+          kind: 'party',
+          id: hiddenPartyId,
+          cardId: missingCardId,
+          initiative: 15,
+          order: 1,
+        },
+        {
+          kind: 'other',
+          id: secondOtherId,
+          name: 'Orc',
+          initiative: 10,
+          order: 2,
+          initiativeBonus: 0,
+          hidden: false,
+          vitals: seedVitals(),
+        },
+      ],
+    },
+  };
+  await render(initialBoard);
+  await click('Open initiative');
+  const activeRow = () =>
+    rows().find(row => row.getAttribute('aria-current') === 'step');
+
+  expect(activeRow()?.textContent).toContain('Goblin');
+  await click('Next turn');
+  expect(activeRow()?.textContent).toContain('Orc');
+
+  const stored = board();
+  expect(stored.combat?.combatants.map(row => row.id)).toEqual([
+    firstOtherId,
+    secondOtherId,
+  ]);
+  expect(stored.combat?.turn).toBe(secondOtherId);
+  expect(stored.party).toEqual([
+    { cardId: missingCardId, vitals: missingVitals },
+  ]);
 });
 
 it('rejects a blank combatant name', async () => {

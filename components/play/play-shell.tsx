@@ -92,7 +92,7 @@ export function PlayShell({
         id="homunculus-drawer"
         hidden={!open}
         aria-label="Homunculus chat"
-        className="fixed inset-y-0 right-0 z-60 h-dvh w-full overflow-hidden bg-background text-foreground shadow-xl motion-safe:animate-in motion-safe:slide-in-from-right sm:w-[min(60vw,42rem)] sm:border-l"
+        className="fixed inset-y-0 right-0 z-45 h-dvh w-full overflow-hidden bg-background text-foreground shadow-xl motion-safe:animate-in motion-safe:slide-in-from-right sm:w-[min(60vw,42rem)] sm:border-l"
       >
         {open && (
           <div className="flex h-full flex-col overflow-hidden">

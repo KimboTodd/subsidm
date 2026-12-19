@@ -131,7 +131,7 @@ it('adds saved characters, opens their cards, and restores changed vitals after 
   expect(readSavedBoard().party).toEqual([]);
 });
 
-it('prunes deleted characters without dropping ones that are still in the library', async () => {
+it('prunes unavailable characters from the overview without deleting their stored vitals', async () => {
   const library = createBrowserCardLibrary();
   const saved = await library.save(character);
   const deleted = await library.save({
@@ -152,9 +152,52 @@ it('prunes deleted characters without dropping ones that are still in the librar
   await render();
 
   expect(container.textContent).toContain(character.data.name);
+  expect(
+    container.querySelectorAll('button[aria-label^="Remove "]'),
+  ).toHaveLength(1);
   expect(readSavedBoard().party.map(member => member.cardId)).toEqual([
     saved.id,
+    deleted.id,
   ]);
+});
+
+it('preserves stored vitals for party members missing from the browser library', async () => {
+  const saved = await createBrowserCardLibrary().save(character);
+  const missingCardId = 'missing-character' as typeof saved.id;
+  const missingVitals = {
+    ...seedVitals(character.data),
+    hp: { current: 2, max: 7, temp: 1 },
+    conditions: ['poisoned'],
+    exhaustion: 2,
+  };
+  localStorage.setItem(
+    BOARD_STORAGE_KEY,
+    JSON.stringify({
+      ...emptyBoard(),
+      party: [
+        { cardId: saved.id, vitals: seedVitals(character.data) },
+        { cardId: missingCardId, vitals: missingVitals },
+      ],
+    }),
+  );
+
+  await render();
+
+  expect(container.textContent).toContain(character.data.name);
+  expect(
+    container.querySelectorAll('button[aria-label^="Remove "]'),
+  ).toHaveLength(1);
+  field('HP amount').value = '2';
+  await click('Damage');
+
+  const storedParty = readSavedBoard().party;
+  expect(storedParty.map(member => member.cardId)).toEqual([
+    saved.id,
+    missingCardId,
+  ]);
+  expect(
+    storedParty.find(member => member.cardId === missingCardId)?.vitals,
+  ).toEqual(missingVitals);
 });
 
 it('lets the DM fill in missing card vitals and rejects invalid direct edits', async () => {
