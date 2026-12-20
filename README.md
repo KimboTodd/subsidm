@@ -31,11 +31,11 @@ To use a real model, sign in, or store data on a server, copy `.env.example` to 
 | `AUTH_SECRET` | Auth.js session secret. [Generate a random secret](https://generate-secret.vercel.app/32). |
 | `NEXTAUTH_SECRET` | Legacy fallback used when `AUTH_SECRET` is unset or empty. |
 | `NEXTAUTH_URL` | Auth.js base URL for local development only, e.g. `http://localhost:3000`. |
-| `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET` | Client ID and secret for the [GitHub OAuth app](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app) used for sign-in. |
+| `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | Client ID and secret of the Google OAuth client used for sign-in. [Setup](docs/runbooks/google-sign-in.md). |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | [Upstash Redis](https://upstash.com/docs/redis/overall/getstarted) REST credentials for server storage. If the effective URL or token is missing, the server uses in-memory storage. |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Legacy Redis names still read when the corresponding `UPSTASH_REDIS_REST_*` variable is unset. |
 
-Bedrock setup, qualification and cutover: [Nova runbook](docs/runbooks/bedrock-nova.md); rules Knowledge Base: [runbook](docs/runbooks/rules-knowledge-base.md).
+Bedrock setup, qualification and cutover: [Nova runbook](docs/runbooks/bedrock-nova.md); rules Knowledge Base: [runbook](docs/runbooks/rules-knowledge-base.md); Google sign-in: [runbook](docs/runbooks/google-sign-in.md).
 
 ## Checks
 

@@ -4,7 +4,7 @@ module.exports = {
   outputFileTracingIncludes: { '/api/chat': ['./data/srd-5.2.1/**'] },
   images: {
     remotePatterns: [
-      { protocol: 'https', hostname: 'avatars.githubusercontent.com' },
+      { protocol: 'https', hostname: 'lh3.googleusercontent.com' },
     ],
   },
 };
