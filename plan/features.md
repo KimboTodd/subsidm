@@ -10,6 +10,7 @@ Status: **Done**, **Built, off** (merged, but needs manual setup before it runs 
 | No-key mock model for testing | Done |
 | Cards: generated items show as cards in chat, built as a pluggable system so card types can be added or removed easily (first set: character, NPC, names, location, item). [Design](../docs/architecture/cards.md) | Done |
 | Saved cards, in the browser and synced when signed in | Done |
+| Sign in with Google (replaces GitHub) | Done |
 | [Rules lookup](../docs/architecture/rules.md) that quotes the 2024 5e SRD 5.2.1 | Done ([#23](https://github.com/KimboTodd/subsidm/pull/23), [#24](https://github.com/KimboTodd/subsidm/pull/24), [#25](https://github.com/KimboTodd/subsidm/pull/25)) |
 | [Play mode](../docs/architecture/play.md): party overview, initiative and dice roller | Done ([#29](https://github.com/KimboTodd/subsidm/pull/29), [#30](https://github.com/KimboTodd/subsidm/pull/30), [#32](https://github.com/KimboTodd/subsidm/pull/32), [#33](https://github.com/KimboTodd/subsidm/pull/33), [#34](https://github.com/KimboTodd/subsidm/pull/34), [#36](https://github.com/KimboTodd/subsidm/pull/36), [#41](https://github.com/KimboTodd/subsidm/pull/41)) |
 | Prep and play modes, with the homunculus chat on both | Done ([#31](https://github.com/KimboTodd/subsidm/pull/31)) |
@@ -32,5 +33,5 @@ Status: **Done**, **Built, off** (merged, but needs manual setup before it runs 
 
 - **AWS setup**, one role for both Bedrock features: follow the [Nova runbook](../docs/runbooks/bedrock-nova.md) and the [Rules Knowledge Base runbook](../docs/runbooks/rules-knowledge-base.md).
 - **Live checks after setup:** the [paid Nova qualification](../docs/runbooks/bedrock-nova.md#opt-in-50-turn-release-check) decides the cutover; the [rules live comparison](../docs/runbooks/rules-knowledge-base.md#live-comparison) decides which search ships.
-- Browser-test signed-in chat history once GitHub OAuth and Upstash keys are set.
+- Browser-test signed-in chat history once Google OAuth and Upstash keys are set.
 - **Decisions:** the **Proposed** rows above.
