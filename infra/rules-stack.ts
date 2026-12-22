@@ -1,6 +1,7 @@
 import { ArnFormat, CfnOutput, Stack, type StackProps } from 'aws-cdk-lib';
 import { CfnDataSource, CfnKnowledgeBase } from 'aws-cdk-lib/aws-bedrock';
 import {
+  type IRole,
   ManagedPolicy,
   PolicyDocument,
   PolicyStatement,
@@ -10,8 +11,12 @@ import {
 import { BlockPublicAccess, Bucket, BucketEncryption } from 'aws-cdk-lib/aws-s3';
 import type { Construct } from 'constructs';
 
+export interface RulesKnowledgeBaseStackProps extends StackProps {
+  readonly appRole?: IRole;
+}
+
 export class RulesKnowledgeBaseStack extends Stack {
-  constructor(scope: Construct, id: string, props?: StackProps) {
+  constructor(scope: Construct, id: string, props?: RulesKnowledgeBaseStackProps) {
     super(scope, id, props);
 
     const bucket = new Bucket(this, 'CorpusBucket', {
@@ -85,6 +90,7 @@ export class RulesKnowledgeBaseStack extends Stack {
     });
 
     const runtimePolicy = new ManagedPolicy(this, 'AppRetrievePolicy', {
+      roles: props?.appRole ? [props.appRole] : undefined,
       statements: [
         new PolicyStatement({
           actions: ['bedrock:Retrieve'],

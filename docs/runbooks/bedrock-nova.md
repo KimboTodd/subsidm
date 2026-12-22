@@ -4,118 +4,36 @@ Use this runbook to qualify Nova before changing the production chat model. Verc
 
 ## AWS Console
 
-1. Select **US East (N. Virginia)**. In **Amazon Bedrock → Model catalog → Amazon Nova 2 Lite**, confirm the US system-defined inference profile `us.amazon.nova-2-lite-v1:0`. With an operator identity, open **Playgrounds → Chat / Text → Select model → Amazon → Nova 2 Lite** and send a single synthetic text prompt. First-party Nova does not require a Marketplace subscription or provisioned throughput for this path. See [model access](https://docs.aws.amazon.com/bedrock/latest/userguide/model-access.html) and the [Nova console walkthrough](https://docs.aws.amazon.com/nova/latest/nova2-userguide/getting-started-console.html).
-2. Confirm the source Region and routing destinations in the [Nova 2 Lite model card](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-nova-2-lite.html) or with [GetInferenceProfile](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_GetInferenceProfile.html) using an operator identity. From `us-east-1`, the US profile routes to `us-east-1`, `us-east-2`, and `us-west-2`. Use the full profile ID, not the base model ID `amazon.nova-2-lite-v1:0`. For another approved geography, independently verify its profile, source and destination Regions, quotas and pricing.
+1. Select **US East (Ohio)**. In **Amazon Bedrock → Model catalog → Amazon Nova 2 Lite**, confirm the US system-defined inference profile `us.amazon.nova-2-lite-v1:0`. With an operator identity, open **Playgrounds → Chat / Text** (the console may call it **Workbench**), select **Amazon Nova 2 Lite**, and send a single synthetic text prompt. First-party Nova does not require a Marketplace subscription or provisioned throughput for this path. See [model access](https://docs.aws.amazon.com/bedrock/latest/userguide/model-access.html) and the [Nova console walkthrough](https://docs.aws.amazon.com/nova/latest/nova2-userguide/getting-started-console.html).
+2. Confirm the source Region and routing destinations in the [Nova 2 Lite model card](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-nova-2-lite.html) or with [GetInferenceProfile](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_GetInferenceProfile.html) using an operator identity. From `us-east-2`, the US profile routes to `us-east-1`, `us-east-2`, and `us-west-2`. Use the full profile ID, not the base model ID `amazon.nova-2-lite-v1:0`. For another approved geography, independently verify its profile, source and destination Regions, quotas and pricing.
 3. Confirm applicable organization policies permit the profile and its destination Regions. Check [regional Bedrock quotas](https://docs.aws.amazon.com/bedrock/latest/userguide/quotas.html) for requests and tokens. Identify the account's default Bedrock project in the source Region and record its ARN for the runtime policy.
 
-## Vercel OIDC setup
+## Deploy app access
 
-In **Vercel → Project Settings → Security → Secure Backend Access with OIDC Federation**, select **Team** issuer mode. In **AWS IAM → Identity providers → Add provider → OpenID Connect**, register:
+1. In **Vercel → Project Settings → Security → Secure Backend Access with OIDC Federation**, select **Team** [issuer mode](https://vercel.com/docs/oidc/access-other-services).
+2. Review the non-secret deployment settings in [`infra/cdk.json`](../../infra/cdk.json). Add `bedrockProjectArn` if you found the default Bedrock project. In **IAM → Identity providers**, look for the configured Vercel team issuer (`https://oidc.vercel.com/<team>`). If it already exists, confirm its audience is `https://vercel.com/<team>` and set `useExistingVercelOidcProvider` to `true`. In **Billing → Cost Anomaly Detection → Cost monitors**, check for an existing **AWS services** monitor and add its ARN as `anomalyMonitorArn` if present.
+3. From the repo root, with your AWS CLI profile set, bootstrap the CDK environments once and deploy:
 
-- URL: `https://oidc.vercel.com/<TEAM_SLUG>`
-- Audience: `https://vercel.com/<TEAM_SLUG>`
-
-Create the IAM role with this trust policy. Substitute the AWS account ID and actual Vercel team and project names. Exact audience and subject checks bind the role to that project's Production deployment environment.
-
-```json
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Effect": "Allow",
-      "Principal": {
-        "Federated": "arn:aws:iam::<ACCOUNT_ID>:oidc-provider/oidc.vercel.com/<TEAM_SLUG>"
-      },
-      "Action": "sts:AssumeRoleWithWebIdentity",
-      "Condition": {
-        "StringEquals": {
-          "oidc.vercel.com/<TEAM_SLUG>:aud": "https://vercel.com/<TEAM_SLUG>",
-          "oidc.vercel.com/<TEAM_SLUG>:sub": "owner:<TEAM_SLUG>:project:<PROJECT_NAME>:environment:production"
-        }
-      }
-    }
-  ]
-}
+```sh
+export AWS_PROFILE="<PROFILE_NAME>"
+pnpm bootstrap-infra
+pnpm deploy-infra
 ```
 
-See [Vercel's AWS federation guide](https://vercel.com/docs/oidc/aws) and [issuer settings](https://vercel.com/docs/oidc/access-other-services).
+   Bootstrapping uses the profile's account and the Regions of both stacks: Ohio for AppAccess and N. Virginia for the rules stack.
 
-## Bedrock permissions
-
-Production uses one Vercel OIDC role for chat and semantic rules search. Also attach the rules stack's `AppRetrievePolicyArn` policy to this role; see the [Rules Knowledge Base runbook](rules-knowledge-base.md).
-
-Attach this runtime policy to the role, substituting the account ID and the resource ID from the **actual default project ARN** in `us-east-1`. Confirm the inference-profile ARN and model ARNs from the selected profile before applying it. The app uses `bedrock:InvokeModelWithResponseStream`; add `bedrock:InvokeModel` to both statements only if the same role needs non-streaming inference. Keep console and profile discovery permissions on the operator identity.
-
-```json
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Sid": "InvokeSelectedProfileAndDefaultProject",
-      "Effect": "Allow",
-      "Action": "bedrock:InvokeModelWithResponseStream",
-      "Resource": [
-        "arn:aws:bedrock:us-east-1:<ACCOUNT_ID>:inference-profile/us.amazon.nova-2-lite-v1:0",
-        "arn:aws:bedrock:us-east-1:<ACCOUNT_ID>:project/<DEFAULT_PROJECT_ID>"
-      ]
-    },
-    {
-      "Sid": "InvokeNovaOnlyThroughSelectedProfile",
-      "Effect": "Allow",
-      "Action": "bedrock:InvokeModelWithResponseStream",
-      "Resource": [
-        "arn:aws:bedrock:us-east-1::foundation-model/amazon.nova-2-lite-v1:0",
-        "arn:aws:bedrock:us-east-2::foundation-model/amazon.nova-2-lite-v1:0",
-        "arn:aws:bedrock:us-west-2::foundation-model/amazon.nova-2-lite-v1:0"
-      ],
-      "Condition": {
-        "StringEquals": {
-          "bedrock:InferenceProfileArn": "arn:aws:bedrock:us-east-1:<ACCOUNT_ID>:inference-profile/us.amazon.nova-2-lite-v1:0"
-        }
-      }
-    }
-  ]
-}
-```
-
-The [geographic inference IAM guidance](https://docs.aws.amazon.com/bedrock/latest/userguide/geographic-cross-region-inference.html) explains why the foundation-model resource entries are scoped to the profile. The [ConverseStream API](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_ConverseStream.html) requires permission on the inference target and on the default project when no project is specified.
+4. Confirm the daily subscription email and verify the subscription in **Billing → Cost Anomaly Detection**. It summarizes anomalies with at least $10 in total impact; it does not cap spend.
+5. Copy the `RoleArn` output into Vercel's Production `AWS_ROLE_ARN` when configuring cutover. The [Rules Knowledge Base stack](rules-knowledge-base.md) grants this role retrieval access when deployed.
 
 ## Environment variables
 
 | Environment | Set | Credentials |
 | --- | --- | --- |
-| Vercel Production (after qualification) | `AI_MODEL=bedrock:us.amazon.nova-2-lite-v1:0`, `AWS_REGION=us-east-1`, `AWS_ROLE_ARN=arn:aws:iam::<ACCOUNT_ID>:role/<ROLE_NAME>` | Vercel supplies the OIDC token; do not set `VERCEL_OIDC_TOKEN` manually. |
+| Vercel Production (after qualification) | `AI_MODEL=bedrock:us.amazon.nova-2-lite-v1:0`, `AWS_REGION=us-east-2`, `AWS_ROLE_ARN=arn:aws:iam::<ACCOUNT_ID>:role/<ROLE_NAME>` | Vercel supplies the OIDC token; do not set `VERCEL_OIDC_TOKEN` manually. |
 | Vercel Preview and normal local/CI | `AI_MODEL=mock:dm` | None. |
 | Optional local or other Node host (live) | Same model and Region as Production, omit `AWS_ROLE_ARN` | AWS SDK Node credential chain: SSO via `AWS_PROFILE` or the host's workload role. If your host injects credentials, use `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_SESSION_TOKEN` for temporary credentials. |
 
-The adapter uses the Vercel OIDC credential callback when `AWS_ROLE_ARN` is set and the AWS SDK Node chain otherwise. Leave `AWS_BEARER_TOKEN_BEDROCK` unset for these SigV4 flows. Keep existing sign-in and storage variables. Set Vercel variables in the intended environment only, redeploy, and confirm the function Region (prefer `iad1` for a nearby US entry point).
-
-## Spend monitoring
-
-With a billing operator identity, create an AWS services monitor and attach a daily alert subscription. If the account already has an AWS services monitor, use its ARN for `MONITOR_ARN` instead of creating another monitor.
-
-```bash
-MONITOR_ARN=$(aws ce create-anomaly-monitor \
-  --anomaly-monitor '{"MonitorName":"AWS services spend","MonitorType":"DIMENSIONAL","MonitorDimension":"SERVICE"}' \
-  --query MonitorArn --output text) &&
-aws ce create-anomaly-subscription --anomaly-subscription "{
-  \"SubscriptionName\": \"AWS services daily anomalies\",
-  \"MonitorArnList\": [\"$MONITOR_ARN\"],
-  \"Subscribers\": [{\"Type\": \"EMAIL\", \"Address\": \"kimtoddsemail@gmail.com\"}],
-  \"Frequency\": \"DAILY\",
-  \"ThresholdExpression\": {
-    \"Dimensions\": {
-      \"Key\": \"ANOMALY_TOTAL_IMPACT_ABSOLUTE\",
-      \"MatchOptions\": [\"GREATER_THAN_OR_EQUAL\"],
-      \"Values\": [\"10\"]
-    }
-  }
-}"
-```
-
-This sends a daily email to `kimtoddsemail@gmail.com` for anomalies with at least $10 total impact.
-
-Verify the monitor and subscription in **Billing and Cost Management → Cost Anomaly Detection**. The [AWS subscription API docs](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_AnomalySubscription.html) specify direct email subscribers for `DAILY` and `WEEKLY`, and an SNS topic for `IMMEDIATE`. The threshold is the anomaly's total cost impact; `DAILY` controls when qualifying anomalies are summarized, not the period over which impact is measured. Cost Anomaly Detection reports spend and does not cap it.
+The adapter uses the Vercel OIDC credential callback when `AWS_ROLE_ARN` is set and the AWS SDK Node chain otherwise. Leave `AWS_BEARER_TOKEN_BEDROCK` unset for these SigV4 flows. Keep existing sign-in and storage variables. Set Vercel variables in the intended environment only, redeploy, and confirm the function Region (prefer `cle1`, Cleveland, for a nearby US entry point).
 
 ## Opt-in 50-turn release check
 
@@ -123,7 +41,7 @@ Run this **only after approval for paid inference**, from the repository root on
 
 ```bash
 aws sso login --profile "<PROFILE_NAME>"
-env -u AWS_ROLE_ARN AWS_PROFILE="<PROFILE_NAME>" AWS_REGION=us-east-1 \
+env -u AWS_ROLE_ARN AWS_PROFILE="<PROFILE_NAME>" AWS_REGION=us-east-2 \
   AI_MODEL=bedrock:us.amazon.nova-2-lite-v1:0 RUN_BEDROCK_LIVE_CHECK=1 \
   pnpm --silent dlx tsx@4.23.16 scripts/qualify-nova.ts > nova-qualification.json
 ```

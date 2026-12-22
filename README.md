@@ -25,7 +25,7 @@ To use a real model, sign in, or store data on a server, copy `.env.example` to 
 |---|---|
 | `AI_MODEL` | Which model to use, as `provider:model` (default `openai:gpt-5-mini`; `mock:dm` for testing) |
 | `OPENAI_API_KEY` | Key for the OpenAI provider |
-| `AWS_REGION` | Source Region for the Bedrock runtime, e.g. `us-east-1` |
+| `AWS_REGION` | Source Region for the Nova chat runtime, e.g. `us-east-2` |
 | `AWS_ROLE_ARN` | IAM role for Vercel OIDC; leave unset on Node hosts using the AWS SDK credential chain |
 | `RULES_BEDROCK_KNOWLEDGE_BASE_ID`, `RULES_BEDROCK_REGION` | Both are required for Bedrock rules search in signed-in chat outside mock mode and unit tests. Otherwise, chat uses bundled keyword search. See the [rules Knowledge Base runbook](docs/runbooks/rules-knowledge-base.md). |
 | `AUTH_SECRET` | Auth.js session secret. [Generate a random secret](https://generate-secret.vercel.app/32). |

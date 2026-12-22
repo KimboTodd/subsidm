@@ -40,7 +40,7 @@ The held-out MiniSearch set scored 1/15 top-1 and 3/15 top-3 for DM questions, a
 
 Managed KB pricing is $5 per GB-month of raw data indexed and $1 per 1,000 standard Retrieve calls; parsing, embeddings and reranking are included ([AWS pricing](https://aws.amazon.com/bedrock/pricing/)).
 
-Use `us-east-1`; confirm support in the [AWS list of Managed KB Regions](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-managed-regions.html).
+Use `us-east-1` for the Managed KB. The [AWS list of Managed KB Regions](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-managed-regions.html) doesn't include the Nova source Region, `us-east-2`.
 
 Fallback: use a customer-managed KB only if live results or needed control over chunking and storage justify separate embedding and storage costs.
 
