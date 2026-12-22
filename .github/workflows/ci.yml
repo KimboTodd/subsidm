@@ -2,15 +2,29 @@ name: CI
 
 on:
   pull_request:
+    paths-ignore: &not-app
+      - 'docs/**'
+      - 'plan/**'
+      - 'README.md'
+      - 'CONTRIBUTING.md'
+      - 'LICENSE'
+      - 'infra/**'
+      - '.github/workflows/infra.yml'
   push:
     branches: [main]
+    paths-ignore: *not-app
 
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
