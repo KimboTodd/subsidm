@@ -23,6 +23,7 @@ type ChatContext = Pick<
   ReturnType<typeof useChat>,
   'id' | 'messages' | 'status' | 'sendMessage' | 'regenerate' | 'stop'
 > & {
+  userImage?: string | null;
   input: string;
   setInput: (value: string) => void;
   openChat: (saved: SavedConversation) => void;
@@ -31,7 +32,13 @@ type ChatContext = Pick<
 
 const HomunculusChatContext = createContext<ChatContext | null>(null);
 
-export function HomunculusChatProvider({ children }: { children: ReactNode }) {
+export function HomunculusChatProvider({
+  children,
+  userImage,
+}: {
+  children: ReactNode;
+  userImage?: string | null;
+}) {
   const [transport] = useState(
     () => new DefaultChatTransport({ api: '/api/chat' }),
   );
@@ -71,6 +78,7 @@ export function HomunculusChatProvider({ children }: { children: ReactNode }) {
     <HomunculusChatContext.Provider
       value={{
         ...conversation,
+        userImage,
         input,
         setInput,
         openChat,

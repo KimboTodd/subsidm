@@ -23,6 +23,7 @@ export function HomunculusChat({
 }) {
   const {
     id,
+    userImage,
     messages,
     status,
     stop,
@@ -80,6 +81,7 @@ export function HomunculusChat({
             <ChatList
               messages={displayedMessages}
               chatId={pendingChat?.id ?? id}
+              userImage={userImage}
             />
             {!isDrawer && (
               <ChatScrollAnchor

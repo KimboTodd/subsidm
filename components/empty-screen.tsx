@@ -1,5 +1,4 @@
 import { Button } from '@/components/ui/button';
-import { ExternalLink } from '@/components/external-link';
 import { IconArrowRight } from '@/components/ui/icons';
 import { exampleMessages } from './initMessages';
 
@@ -21,10 +20,6 @@ export function EmptyScreen({ setInput }: EmptyScreenProps) {
           Dungeons and Dragons to life. I am well-versed in the intricacies of
           this realm, and stand ready to offer my knowledge and expertise
           whenever you require it, if you would have me as your Assistant.
-        </p>
-        <p className="mb-2 leading-normal text-muted-foreground">
-          You can find out more about how I was created at{' '}
-          <ExternalLink href="https://kimbo.dev">kimbo.dev</ExternalLink>.
         </p>
         <p className="mb-2 leading-normal text-muted-foreground">
           My skills are many: I can assist you in the creation of your

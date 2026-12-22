@@ -13,12 +13,7 @@ export function FooterText({ className, ...props }: React.ComponentProps<'p'>) {
       )}
       {...props}
     >
-      Open source AI chatbot built with{' '}
-      <ExternalLink href="https://nextjs.org">Next.js</ExternalLink> and{' '}
-      <ExternalLink href="https://vercel.com/storage/kv">
-        Vercel KV
-      </ExternalLink>
-      . Rules from the{' '}
+      Rules from the{' '}
       <ExternalLink href={SRD_URL}>SRD 5.2.1 · CC-BY-4.0</ExternalLink>.
     </p>
   );

@@ -1,4 +1,5 @@
 import { type UIMessage } from 'ai';
+import Image from 'next/image';
 import type { ReactNode } from 'react';
 import remarkGfm from 'remark-gfm';
 
@@ -13,12 +14,14 @@ import { cn } from '../lib/utils';
 import { CardError, CardSkeleton, FallbackCard } from './cards/card-status';
 import { CardView } from './cards/card-view';
 import { ChatMessageActions } from './chat-message-actions';
+import { HomunculusIcon } from './homunculus-icon';
 import { MemoizedReactMarkdown } from './markdown';
 import { CodeBlock } from './ui/codeblock';
-import { IconOpenAI, IconUser } from './ui/icons';
+import { IconUser } from './ui/icons';
 
 export interface ChatMessageProps {
   message: UIMessage;
+  userImage?: string | null;
   cardActions?: (
     card: Card,
     source: { messageId: string; toolCallId: string },
@@ -27,9 +30,11 @@ export interface ChatMessageProps {
 
 export function ChatMessage({
   message,
+  userImage,
   cardActions,
   ...props
 }: ChatMessageProps) {
+  const isUser = message.role === 'user';
   const blocks: ReactNode[] = [];
   const copyPieces: string[] = [];
   let text = '';
@@ -90,20 +95,29 @@ export function ChatMessage({
 
   return (
     <div
-      className={cn('group relative mb-4 flex items-start md:-ml-12')}
+      className={cn(
+        'group relative mb-4 flex items-start',
+        isUser ? 'flex-row-reverse pl-6 sm:pl-10' : 'md:-ml-12',
+      )}
       {...props}
     >
+      <div className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-md border bg-background shadow-sm select-none">
+        {isUser ? (
+          userImage ? (
+            <Image src={userImage} width={32} height={32} alt="Your avatar" />
+          ) : (
+            <IconUser aria-label="User" />
+          )
+        ) : (
+          <HomunculusIcon size={32} />
+        )}
+      </div>
       <div
         className={cn(
-          'flex size-8 shrink-0 items-center justify-center rounded-md border shadow-sm select-none',
-          message.role === 'user'
-            ? 'bg-background'
-            : 'bg-primary text-primary-foreground',
+          'flex-1 space-y-2 overflow-hidden px-1',
+          isUser ? 'mr-4 text-right' : 'ml-4',
         )}
       >
-        {message.role === 'user' ? <IconUser /> : <IconOpenAI />}
-      </div>
-      <div className="ml-4 flex-1 space-y-2 overflow-hidden px-1">
         {blocks}
         <ChatMessageActions content={copyPieces.join('\n\n')} />
       </div>

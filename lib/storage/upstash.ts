@@ -74,15 +74,22 @@ export function createUpstashStore(): DocumentStore {
       collection: Collection,
       userId: string,
     ) {
+      const listing = new Redis({
+        url,
+        token,
+        retry: { retries: 1 },
+        signal: () => AbortSignal.timeout(5_000),
+      });
+      listing.readYourWritesSyncToken = redis.readYourWritesSyncToken;
       const indexKey = userIndexKey(collection, userId);
-      const keys = await redis.zrange<string[]>(indexKey, 0, -1, {
+      const keys = await listing.zrange<string[]>(indexKey, 0, -1, {
         rev: true,
       });
       if (keys.length === 0) {
         return [];
       }
 
-      const pipeline = redis.pipeline();
+      const pipeline = listing.pipeline();
 
       for (const key of keys) {
         pipeline.hgetall(key);

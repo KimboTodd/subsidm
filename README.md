@@ -54,6 +54,4 @@ Live Bedrock checks are opt-in, incur AWS charges, and require AWS credentials:
 
 ## Credits
 
-Started from the [Next.js AI Chatbot](https://github.com/vercel-labs/ai-chatbot) template.
-
 SRD 5.2.1 material: see [NOTICE](data/srd-5.2.1/NOTICE.md).

@@ -6,7 +6,8 @@ import { clearChats } from '@/app/actions/chatActions';
 import { Sidebar } from '@/components/sidebar';
 import { SavedCards } from '@/components/saved-cards';
 import { SidebarList } from '@/components/sidebar-list';
-import { IconNextChat, IconSeparator } from '@/components/ui/icons';
+import { HomunculusIcon } from '@/components/homunculus-icon';
+import { IconSeparator } from '@/components/ui/icons';
 import { SidebarFooter } from '@/components/sidebar-footer';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { ClearHistory } from '@/components/clear-history';
@@ -34,9 +35,8 @@ export async function Header() {
           </SidebarFooter>
         </Sidebar>
         {!session?.user && (
-          <Link href="/" target="_blank" rel="nofollow">
-            <IconNextChat className="mr-2 size-6 dark:hidden" inverted />
-            <IconNextChat className="mr-2 hidden size-6 dark:block" />
+          <Link href="/" aria-label="Subsidm">
+            <HomunculusIcon size={24} className="mr-2 rounded-full" />
           </Link>
         )}
         <div className="flex items-center">
