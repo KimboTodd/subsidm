@@ -1,4 +1,4 @@
-import { ArnFormat, CfnOutput, Duration, Names, Stack, type StackProps } from 'aws-cdk-lib';
+import { ArnFormat, CfnOutput, Duration, Names, RemovalPolicy, Stack, type StackProps } from 'aws-cdk-lib';
 import { CfnAnomalyMonitor, CfnAnomalySubscription } from 'aws-cdk-lib/aws-ce';
 import {
   OidcProviderNative,
@@ -36,6 +36,7 @@ export class AppAccessStack extends Stack {
       : new OidcProviderNative(this, 'VercelOidc', {
           url: `https://${issuerHostPath}`,
           clientIds: [audience],
+          removalPolicy: RemovalPolicy.RETAIN,
         });
 
     const profileArn = this.formatArn({
@@ -85,11 +86,16 @@ export class AppAccessStack extends Stack {
       },
     });
 
-    const monitorArn = props.anomalyMonitorArn ?? new CfnAnomalyMonitor(this, 'SpendMonitor', {
-      monitorName: 'AWS services spend',
-      monitorType: 'DIMENSIONAL',
-      monitorDimension: 'SERVICE',
-    }).attrMonitorArn;
+    let monitorArn = props.anomalyMonitorArn;
+    if (!monitorArn) {
+      const monitor = new CfnAnomalyMonitor(this, 'SpendMonitor', {
+        monitorName: 'AWS services spend',
+        monitorType: 'DIMENSIONAL',
+        monitorDimension: 'SERVICE',
+      });
+      monitor.applyRemovalPolicy(RemovalPolicy.RETAIN);
+      monitorArn = monitor.attrMonitorArn;
+    }
     new CfnAnomalySubscription(this, 'DailySpendAlerts', {
       subscriptionName: 'AWS services daily anomalies',
       monitorArnList: [monitorArn],

@@ -3,6 +3,7 @@ import {
   type RetrieveCommandOutput,
 } from '@aws-sdk/client-bedrock-agent-runtime';
 
+import { RULES_KNOWLEDGE_BASE_REGION } from '../aws';
 import { readRulePassages } from './corpus';
 import type { RulePassage, RulesSource } from './types';
 
@@ -17,8 +18,9 @@ export function bedrockRulesConfiguration(
   env: Partial<NodeJS.ProcessEnv> = process.env,
 ) {
   const knowledgeBaseId = env.RULES_BEDROCK_KNOWLEDGE_BASE_ID?.trim();
-  const region = env.RULES_BEDROCK_REGION?.trim();
-  return knowledgeBaseId && region ? { knowledgeBaseId, region } : undefined;
+  return knowledgeBaseId
+    ? { knowledgeBaseId, region: RULES_KNOWLEDGE_BASE_REGION }
+    : undefined;
 }
 
 export function bedrockRulesSource({

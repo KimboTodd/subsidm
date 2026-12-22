@@ -3,7 +3,7 @@
 This standalone TypeScript CDK package provisions two stacks. The app does
 not need this package installed to build or run.
 
-- `SubsidmAppAccess` defaults to `us-east-2`. It
+- `SubsidmAppAccess` deploys to `us-east-2`, the pinned Nova source Region. It
   owns the Vercel OIDC role, scoped Nova streaming permissions, and daily cost
   anomaly alerts. See the [Nova runbook](../docs/runbooks/bedrock-nova.md).
 - `SubsidmRulesKnowledgeBase` provisions the Managed Knowledge Base and S3
@@ -24,12 +24,13 @@ AWS_EC2_METADATA_DISABLED=true pnpm --dir infra synth
 
 Synthesis doesn't look up AWS resources or require AWS credentials.
 [`cdk.json`](cdk.json) context holds the non-secret deploy settings,
-including the Region and required `vercelTeamSlug` and `vercelProject`.
+including the required `vercelTeamSlug` and `vercelProject`.
 These can be overridden with `-c key=value`; no ARN context values are needed
 for offline synth. `../.env.example` is for app runtime settings only. CDK
 deployment credentials come from the AWS CLI profile.
 
-From the repo root, `pnpm bootstrap-infra` bootstraps both stack Regions
+From the repo root, `pnpm diff-infra` previews changes to
+`SubsidmAppAccess`, `pnpm bootstrap-infra` bootstraps both stack Regions,
 and `pnpm deploy-infra` deploys `SubsidmAppAccess`.
 
 ## Passage boundaries

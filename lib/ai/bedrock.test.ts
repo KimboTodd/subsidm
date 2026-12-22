@@ -175,10 +175,10 @@ describe('Bedrock chat model', () => {
     expect(fetch).toHaveBeenCalledTimes(2);
     for (const [url, init] of fetch.mock.calls) {
       expect(url).toBe(
-        `https://bedrock-runtime.us-east-1.amazonaws.com/model/${encodeURIComponent(modelId)}/converse-stream`,
+        `https://bedrock-runtime.us-east-2.amazonaws.com/model/${encodeURIComponent(modelId)}/converse-stream`,
       );
       expect(new Headers(init?.headers).get('authorization')).toContain(
-        '/us-east-1/bedrock/aws4_request',
+        '/us-east-2/bedrock/aws4_request',
       );
     }
 

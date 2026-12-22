@@ -1,5 +1,6 @@
 import { stepCountIs, streamText, type LanguageModel, type ToolSet } from 'ai';
 
+import { AWS_REGION } from '../aws';
 import { cardToolName, parseCard } from '../cards/registry';
 import {
   qualificationTurns,
@@ -173,16 +174,12 @@ export async function runNovaQualification() {
   if (process.env.RUN_BEDROCK_LIVE_CHECK !== '1')
     return { status: 'skipped' } as const;
 
-  const { AI_MODEL, AWS_REGION, AWS_ROLE_ARN, AWS_BEARER_TOKEN_BEDROCK } =
-    process.env;
+  const { AI_MODEL, AWS_ROLE_ARN, AWS_BEARER_TOKEN_BEDROCK } = process.env;
   if (
     !AI_MODEL?.startsWith('bedrock:') ||
-    !AI_MODEL.slice('bedrock:'.length).trim() ||
-    !AWS_REGION?.trim()
+    !AI_MODEL.slice('bedrock:'.length).trim()
   ) {
-    throw new Error(
-      'Set AI_MODEL to an explicit bedrock:<profile-id> and set AWS_REGION.',
-    );
+    throw new Error('Set AI_MODEL to an explicit bedrock:<profile-id>.');
   }
   if (AWS_BEARER_TOKEN_BEDROCK?.trim()) {
     throw new Error(

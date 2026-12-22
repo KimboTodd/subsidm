@@ -1,5 +1,7 @@
 import type { App } from 'aws-cdk-lib';
 
+import { AWS_REGION } from '../lib/aws';
+
 export interface AppAccessConfig {
   readonly region: string;
   readonly vercelTeamSlug: string;
@@ -41,7 +43,7 @@ export function loadConfig(app: App): AppAccessConfig {
   }
 
   return {
-    region: requiredString('region'),
+    region: AWS_REGION,
     vercelTeamSlug: requiredString('vercelTeamSlug'),
     vercelProject: requiredString('vercelProject'),
     alertEmail: requiredString('alertEmail'),

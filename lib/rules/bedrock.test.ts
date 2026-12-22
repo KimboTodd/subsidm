@@ -18,7 +18,6 @@ const prone = 'rules-glossary/rules-definitions/prone-condition';
 const hide = 'rules-glossary/rules-definitions/hide-action';
 const env = {
   RULES_BEDROCK_KNOWLEDGE_BASE_ID: knowledgeBaseId,
-  RULES_BEDROCK_REGION: 'us-east-1',
 };
 
 function hit(id: string): KnowledgeBaseRetrievalResult {
@@ -54,7 +53,7 @@ it('maps managed hits to bundled passages, deduplicating and keeping rank order'
   });
 });
 
-it('enables Bedrock only with both settings and outside mock or unit mode', async () => {
+it('enables Bedrock only with a knowledge base ID and outside mock or unit mode', async () => {
   const client: {
     send(command: RetrieveCommand): Promise<RetrieveCommandOutput>;
   } = BedrockAgentRuntimeClient.prototype;
@@ -65,8 +64,7 @@ it('enables Bedrock only with both settings and outside mock or unit mode', asyn
   try {
     for (const settings of [
       {},
-      { RULES_BEDROCK_KNOWLEDGE_BASE_ID: knowledgeBaseId },
-      { RULES_BEDROCK_REGION: env.RULES_BEDROCK_REGION },
+      { RULES_BEDROCK_KNOWLEDGE_BASE_ID: ' ' },
       { ...env, AI_MODEL: 'mock:dm' },
       { ...env, NODE_ENV: 'test' },
       { ...env, VITEST: 'true' },

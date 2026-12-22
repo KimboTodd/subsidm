@@ -50,9 +50,9 @@ aws bedrock-agent-runtime retrieve --region "$region" \
 ```
 
 Expect `rules-glossary/rules-definitions/prone-condition` among the results.
-For production lookups, set `RULES_BEDROCK_KNOWLEDGE_BASE_ID` and
-`RULES_BEDROCK_REGION` from the `KnowledgeBaseId` and `Region` outputs. The
-stack attaches the retrieval policy to the same Vercel OIDC role used by Nova.
+For production lookups, set `RULES_BEDROCK_KNOWLEDGE_BASE_ID` from the
+`KnowledgeBaseId` output. The stack attaches the retrieval policy to the same
+Vercel OIDC role used by Nova.
 Local runs without `AWS_ROLE_ARN` and live eval runs use the AWS SDK default
 credentials chain.
 Re-export into a fresh directory, sync, and start a new ingestion job
@@ -86,9 +86,8 @@ After [deploying and ingesting the corpus](#deploy-and-ingest), run the live com
 
 ```sh
 RULES_BEDROCK_KNOWLEDGE_BASE_ID=YOUR_KNOWLEDGE_BASE_ID \
-RULES_BEDROCK_REGION=us-east-1 \
 RULES_BEDROCK_LIVE_EVAL=1 \
 RULES_EVAL_VERBOSE=1 pnpm test lib/rules/bedrock.live.test.ts
 ```
 
-Replace the ID and Region with stack outputs. The eval uses the AWS SDK credential chain and skips without credentials. It reports MiniSearch, Managed KB and reciprocal-rank fusion on held-out and golden queries, with mean lookup times; verbose mode prints misses. Use a principal with `bedrock:Retrieve` permission.
+Replace the ID with the `KnowledgeBaseId` stack output. The eval uses the AWS SDK credential chain and skips without credentials. It reports MiniSearch, Managed KB and reciprocal-rank fusion on held-out and golden queries, with mean lookup times; verbose mode prints misses. Use a principal with `bedrock:Retrieve` permission.

@@ -1,5 +1,6 @@
 import { App } from 'aws-cdk-lib';
 
+import { RULES_KNOWLEDGE_BASE_REGION } from '../lib/aws';
 import { AppAccessStack } from './app-access-stack';
 import { loadConfig } from './config';
 import { RulesKnowledgeBaseStack } from './rules-stack';
@@ -13,7 +14,7 @@ const appAccess = new AppAccessStack(app, 'SubsidmAppAccess', {
   ...appAccessConfig,
 });
 const rules = new RulesKnowledgeBaseStack(app, 'SubsidmRulesKnowledgeBase', {
-  env: { account, region: 'us-east-1' },
+  env: { account, region: RULES_KNOWLEDGE_BASE_REGION },
   appRole: appAccess.appRole,
 });
 rules.addStackDependency(appAccess);

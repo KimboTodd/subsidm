@@ -11,27 +11,36 @@ Use this runbook to qualify Nova before changing the production chat model. Verc
 ## Deploy app access
 
 1. In **Vercel → Project Settings → Security → Secure Backend Access with OIDC Federation**, select **Team** [issuer mode](https://vercel.com/docs/oidc/access-other-services).
-2. Review the non-secret deployment settings in [`infra/cdk.json`](../../infra/cdk.json). Add `bedrockProjectArn` if you found the default Bedrock project. In **IAM → Identity providers**, look for the configured Vercel team issuer (`https://oidc.vercel.com/<team>`). If it already exists, confirm its audience is `https://vercel.com/<team>` and set `useExistingVercelOidcProvider` to `true`. In **Billing → Cost Anomaly Detection → Cost monitors**, check for an existing **AWS services** monitor and add its ARN as `anomalyMonitorArn` if present.
-3. From the repo root, with your AWS CLI profile set, bootstrap the CDK environments once and deploy:
+2. Review [`infra/cdk.json`](../../infra/cdk.json). Add `bedrockProjectArn` if you found the default Bedrock project. If the stack already exists, check **CloudFormation → SubsidmAppAccess → Resources** first. Leave reuse settings unchanged for resources already managed by the stack.
+   - In **IAM → Identity providers**, look for the Vercel issuer (`https://oidc.vercel.com/<team>`). If it was created outside `SubsidmAppAccess`, confirm its audience is `https://vercel.com/<team>` and set `useExistingVercelOidcProvider` to `true`.
+   - In **Billing → Cost Anomaly Detection → Cost monitors**, check for an **AWS services** monitor. If it was created outside `SubsidmAppAccess`, set `anomalyMonitorArn` to its ARN.
+3. From the repo root, set your AWS CLI profile and preview the change on the PR branch:
 
 ```sh
 export AWS_PROFILE="<PROFILE_NAME>"
+pnpm diff-infra
+```
+
+4. Bootstrap once (skip if both Regions are already bootstrapped), then deploy from the PR branch:
+
+```sh
 pnpm bootstrap-infra
 pnpm deploy-infra
 ```
 
    Bootstrapping uses the profile's account and the Regions of both stacks: Ohio for AppAccess and N. Virginia for the rules stack.
 
-4. Confirm the daily subscription email and verify the subscription in **Billing → Cost Anomaly Detection**. It summarizes anomalies with at least $10 in total impact; it does not cap spend.
-5. Copy the `RoleArn` output into Vercel's Production `AWS_ROLE_ARN` when configuring cutover. The [Rules Knowledge Base stack](rules-knowledge-base.md) grants this role retrieval access when deployed.
+5. In **IAM → Roles** and **IAM → Identity providers**, verify the role from the `RoleArn` output and its Vercel provider.
+6. Confirm the daily subscription email and verify the subscription in **Billing → Cost Anomaly Detection**. It summarizes anomalies with at least $10 in total impact; it does not cap spend.
+7. After the PR merges, copy the `RoleArn` output into Vercel's Production `AWS_ROLE_ARN`. The [Rules Knowledge Base stack](rules-knowledge-base.md) grants this role retrieval access when deployed.
 
 ## Environment variables
 
 | Environment | Set | Credentials |
 | --- | --- | --- |
-| Vercel Production (after qualification) | `AI_MODEL=bedrock:us.amazon.nova-2-lite-v1:0`, `AWS_REGION=us-east-2`, `AWS_ROLE_ARN=arn:aws:iam::<ACCOUNT_ID>:role/<ROLE_NAME>` | Vercel supplies the OIDC token; do not set `VERCEL_OIDC_TOKEN` manually. |
+| Vercel Production (after qualification) | `AI_MODEL=bedrock:us.amazon.nova-2-lite-v1:0`, `AWS_ROLE_ARN=arn:aws:iam::<ACCOUNT_ID>:role/<ROLE_NAME>` | Vercel supplies the OIDC token; do not set `VERCEL_OIDC_TOKEN` manually. |
 | Vercel Preview and normal local/CI | `AI_MODEL=mock:dm` | None. |
-| Optional local or other Node host (live) | Same model and Region as Production, omit `AWS_ROLE_ARN` | AWS SDK Node credential chain: SSO via `AWS_PROFILE` or the host's workload role. If your host injects credentials, use `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_SESSION_TOKEN` for temporary credentials. |
+| Optional local or other Node host (live) | Same model as Production, omit `AWS_ROLE_ARN` | AWS SDK Node credential chain: SSO via `AWS_PROFILE` or the host's workload role. If your host injects credentials, use `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_SESSION_TOKEN` for temporary credentials. |
 
 The adapter uses the Vercel OIDC credential callback when `AWS_ROLE_ARN` is set and the AWS SDK Node chain otherwise. Leave `AWS_BEARER_TOKEN_BEDROCK` unset for these SigV4 flows. Keep existing sign-in and storage variables. Set Vercel variables in the intended environment only, redeploy, and confirm the function Region (prefer `cle1`, Cleveland, for a nearby US entry point).
 
@@ -41,12 +50,12 @@ Run this **only after approval for paid inference**, from the repository root on
 
 ```bash
 aws sso login --profile "<PROFILE_NAME>"
-env -u AWS_ROLE_ARN AWS_PROFILE="<PROFILE_NAME>" AWS_REGION=us-east-2 \
+env -u AWS_ROLE_ARN AWS_PROFILE="<PROFILE_NAME>" \
   AI_MODEL=bedrock:us.amazon.nova-2-lite-v1:0 RUN_BEDROCK_LIVE_CHECK=1 \
   pnpm --silent dlx tsx@4.23.16 scripts/qualify-nova.ts > nova-qualification.json
 ```
 
-On an approved Node host with a workload role, omit `AWS_PROFILE`. The command skips unless `RUN_BEDROCK_LIVE_CHECK=1`; when enabled it requires an explicit Bedrock model, a Region, and resolvable AWS credentials before invoking Bedrock. Use the same suite for every candidate and preserve each JSON report separately.
+On an approved Node host with a workload role, omit `AWS_PROFILE`. The command skips unless `RUN_BEDROCK_LIVE_CHECK=1`; when enabled it requires an explicit Bedrock model and resolvable AWS credentials before invoking Bedrock. Use the same suite for every candidate and preserve each JSON report separately.
 
 The report contains 40 card turns (eight per kind), ten text-only turns, the first tool chosen, per-call argument validity, time to first schema-valid card and completed final reply, token totals for all steps, invalid outputs, and the model's final text. The first turn in the fresh Node process is tagged cold and reported separately; the remaining sequential turns are tagged warm. This measures the app adapter on the chosen host, not a Vercel cold start or persistence. Record deployment timings during the Production smoke check and note cold starts separately from warm requests.
 

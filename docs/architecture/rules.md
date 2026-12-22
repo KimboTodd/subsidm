@@ -24,7 +24,7 @@ The [SRD notice](../../data/srd-5.2.1/NOTICE.md) records its source and license;
 ## Search design
 
 - `memoryRules` is the default for guests, tests and `mock:dm`.
-- `bedrockRulesSource()` is used only for signed-in chat when both `RULES_BEDROCK_KNOWLEDGE_BASE_ID` and `RULES_BEDROCK_REGION` are set.
+- `bedrockRulesSource()` is used only for signed-in chat when `RULES_BEDROCK_KNOWLEDGE_BASE_ID` is set.
 - The adapter calls [`Retrieve`](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_Retrieve.html), not `RetrieveAndGenerate`. It maps `passage_id` values from S3 metadata sidecars back to bundled passages and quotes the bundled text.
 - Managed KB retrieval falls back to MiniSearch on errors, after a 1.5-second timeout or when no result maps to a bundled passage.
 - Fusion runs only in the live comparison until results show it should ship.

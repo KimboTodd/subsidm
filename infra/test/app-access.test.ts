@@ -97,6 +97,8 @@ test('creates a native OIDC provider and a Production-only role', () => {
   const template = synth();
   const provider = template.getResourceId('AWS::IAM::OIDCProvider', {
     Properties: { Url: `https://${issuer}`, ClientIdList: [audience] },
+    DeletionPolicy: 'Retain',
+    UpdateReplacePolicy: 'Retain',
   });
   expectTrust(template, { Ref: provider });
   expectInvokePolicy(template, profile);
@@ -117,6 +119,8 @@ test('creates an AWS services monitor and daily email subscription', () => {
   const template = synth();
   const monitor = template.getResourceId('AWS::CE::AnomalyMonitor', {
     Properties: { MonitorType: 'DIMENSIONAL', MonitorDimension: 'SERVICE' },
+    DeletionPolicy: 'Retain',
+    UpdateReplacePolicy: 'Retain',
   });
   expectSubscription(template, { 'Fn::GetAtt': [monitor, 'MonitorArn'] });
 });
