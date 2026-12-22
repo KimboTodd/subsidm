@@ -16,7 +16,7 @@ Leave the publishing status on **Testing**, and don't add test users or scopes. 
 ## Create the OAuth client
 
 7. Open [Clients](https://console.cloud.google.com/auth/clients) and select **Create client**.
-8. Set Application type to **Web application** and Name to `Subsidm web`.
+8. Set Application type to **Web application** and Name to `Subsidm web`. Leave the AI agent checkbox unchecked; it is only for clients that call Google MCP tools.
 9. Under **Authorized JavaScript origins**, add `https://subsidm.vercel.app` and `http://localhost:3000`.
 10. Under **Authorized redirect URIs**, add `https://subsidm.vercel.app/api/auth/callback/google` and `http://localhost:3000/api/auth/callback/google`.
 11. Select **Create**. Copy the Client ID and Client secret right away; Google shows the secret only once.
