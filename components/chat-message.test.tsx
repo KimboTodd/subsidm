@@ -39,6 +39,45 @@ const lookup = {
   toolCallId: crypto.randomUUID(),
 } as const;
 
+it('uses the signed-in profile image for user messages and falls back without one', () => {
+  const message: UIMessage = { id: 'question', role: 'user', parts: [] };
+  const userImage = 'https://lh3.googleusercontent.com/example';
+  const withImage = renderToStaticMarkup(
+    <ChatMessage message={message} userImage={userImage} />,
+  );
+  expect(withImage).toContain(encodeURIComponent(userImage));
+  expect(withImage).not.toContain('aria-label="User"');
+  expect(renderToStaticMarkup(<ChatMessage message={message} />)).toContain(
+    'aria-label="User"',
+  );
+});
+
+it('uses the homunculus artwork for assistant messages even when signed in', () => {
+  const message: UIMessage = { id: 'reply', role: 'assistant', parts: [] };
+  const userImage = 'https://lh3.googleusercontent.com/example';
+  const html = renderToStaticMarkup(
+    <ChatMessage message={message} userImage={userImage} />,
+  );
+  expect(html).toContain('%2Fhomunculus.png');
+  expect(html).not.toContain(encodeURIComponent(userImage));
+});
+
+it('right-aligns and insets the player turn without moving assistant turns', () => {
+  const parts = [{ type: 'text', text: 'The gate is locked.' }] as const;
+  const user = renderToStaticMarkup(
+    <ChatMessage message={{ id: 'user', role: 'user', parts: [...parts] }} />,
+  );
+  const assistant = renderToStaticMarkup(
+    <ChatMessage
+      message={{ id: 'assistant', role: 'assistant', parts: [...parts] }}
+    />,
+  );
+  expect(user).toContain('flex-row-reverse pl-6');
+  expect(user).toContain('text-right');
+  expect(assistant).toContain('md:-ml-12');
+  expect(assistant).not.toMatch(/flex-row-reverse|text-right/);
+});
+
 it('renders Markdown and cards in order and passes the offer source to cardActions', () => {
   vi.mocked(ChatMessageActions).mockClear();
 

@@ -20,9 +20,12 @@ import { PlayShell } from './play/play-shell';
 import { PrepPlaySwitch } from './prep-play-switch';
 import { TooltipProvider } from './ui/tooltip';
 
-const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
+const router = vi.hoisted(() => ({ push: vi.fn() }));
 const pathname = vi.hoisted(() => ({ current: '/' }));
-const loadChat = vi.hoisted(() => vi.fn());
+const { listChatHistory, loadChat } = vi.hoisted(() => ({
+  listChatHistory: vi.fn(),
+  loadChat: vi.fn(),
+}));
 const { listCards, toastError } = vi.hoisted(() => ({
   listCards: vi.fn(),
   toastError: vi.fn(),
@@ -39,7 +42,7 @@ vi.mock('@/app/actions/cardActions', () => ({
   saveCard: vi.fn(),
 }));
 
-vi.mock('@/app/actions/chatActions', () => ({ loadChat }));
+vi.mock('@/app/actions/chatActions', () => ({ listChatHistory, loadChat }));
 vi.mock('react-hot-toast', () => ({ toast: { error: toastError } }));
 
 const savedChat = {
@@ -118,7 +121,9 @@ async function draft(text: string) {
 
 async function click(label: string) {
   const button = [...container.querySelectorAll('button')].find(
-    candidate => candidate.textContent?.trim() === label,
+    candidate =>
+      (candidate.getAttribute('aria-label') ??
+        candidate.textContent?.trim()) === label,
   );
   if (!button) throw new Error(`Missing button: ${label}`);
   await act(async () => button.click());
@@ -259,6 +264,9 @@ it('continues a streamed reply when Prep is replaced by the drawer', async () =>
 });
 
 it('opens signed-in history in the drawer and hides history when signed out', async () => {
+  listChatHistory.mockResolvedValue([
+    { id: savedChat.id, title: savedChat.title },
+  ]);
   loadChat.mockResolvedValueOnce(null).mockResolvedValueOnce(savedChat);
   async function render(signedIn: boolean) {
     await act(async () =>
@@ -266,12 +274,7 @@ it('opens signed-in history in the drawer and hides history when signed out', as
         <TooltipProvider>
           <HomunculusChatProvider>
             <BoardProvider>
-              <PlayShell
-                signedIn={signedIn}
-                savedChats={
-                  signedIn ? [{ id: savedChat.id, title: savedChat.title }] : []
-                }
-              />
+              <PlayShell signedIn={signedIn} />
             </BoardProvider>
           </HomunculusChatProvider>
         </TooltipProvider>,
@@ -283,8 +286,9 @@ it('opens signed-in history in the drawer and hides history when signed out', as
   expect(container.textContent).not.toContain('History');
 
   await render(true);
+  expect(listChatHistory).not.toHaveBeenCalled();
   await click('History');
-  expect(router.refresh).toHaveBeenCalled();
+  expect(listChatHistory).toHaveBeenCalledOnce();
   expect(loadChat).not.toHaveBeenCalled();
   await click('Dungeon notes');
   expect(loadChat).toHaveBeenLastCalledWith(savedChat.id);
@@ -305,7 +309,7 @@ it('leaves the board interactive and restores focus when the drawer closes', asy
             Edit HP
           </button>
           <BoardProvider>
-            <PlayShell signedIn={false} savedChats={[]} />
+            <PlayShell signedIn={false} />
           </BoardProvider>
         </HomunculusChatProvider>
       </TooltipProvider>,
@@ -321,11 +325,15 @@ it('leaves the board interactive and restores focus when the drawer closes', asy
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })),
   );
   expect(drawer?.hidden).toBe(true);
-  expect(document.activeElement?.textContent).toBe('Homunculus chat');
+  expect(document.activeElement?.getAttribute('aria-label')).toBe(
+    'Homunculus chat',
+  );
   await click('Homunculus chat');
   await click('Close');
   expect(drawer?.hidden).toBe(true);
-  expect(document.activeElement?.textContent).toBe('Homunculus chat');
+  expect(document.activeElement?.getAttribute('aria-label')).toBe(
+    'Homunculus chat',
+  );
 });
 
 it('keeps the stored party intact during a card load error and restores it on Retry', async () => {
@@ -355,13 +363,18 @@ it('keeps the stored party intact during a card load error and restores it on Re
         <HomunculusChatProvider>
           <CardLibraryProvider signedIn>
             <BoardProvider>
-              <PlayShell signedIn savedChats={[]} />
+              <PlayShell signedIn />
             </BoardProvider>
           </CardLibraryProvider>
         </HomunculusChatProvider>
       </TooltipProvider>,
     ),
   );
+  expect(
+    container.querySelector('output svg[aria-hidden="true"]'),
+  ).not.toBeNull();
+  expect(container.textContent).toContain('Loading party…');
+  expect(container.textContent).not.toContain("Couldn't load your characters.");
   await act(async () => vi.advanceTimersByTimeAsync(2000));
 
   expect(container.textContent).toContain("Couldn't load your characters.");
@@ -369,12 +382,19 @@ it('keeps the stored party intact during a card load error and restores it on Re
     /Party overview|Start combat|Open initiative/,
   );
   expect(container.textContent).toContain('Dice roller');
-  expect(container.textContent).toContain('Homunculus chat');
+  const chatButton = container.querySelector(
+    'button[aria-label="Homunculus chat"]',
+  );
+  expect(chatButton?.querySelector('img')?.getAttribute('src')).toContain(
+    '%2Fhomunculus.png',
+  );
+  expect(chatButton?.textContent).toBe('');
   expect(localStorage.getItem(BOARD_STORAGE_KEY)).toBe(storedBoard);
 
   listCards.mockResolvedValue([saved]);
   await click('Retry');
   expect(container.textContent).not.toContain("Couldn't load your characters.");
+  expect(container.textContent).not.toContain('Loading party…');
   expect(container.textContent).toContain(saved.title);
   const hp = [...container.querySelectorAll('label')].find(
     label => label.textContent === 'Current HP',

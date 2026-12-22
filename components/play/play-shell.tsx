@@ -1,43 +1,45 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 
-import { loadChat } from '@/app/actions/chatActions';
+import { listChatHistory, loadChat } from '@/app/actions/chatActions';
 import { HomunculusChat } from '@/components/homunculus-chat';
 import { useHomunculusChat } from '@/components/homunculus-chat-provider';
+import { HomunculusIcon } from '@/components/homunculus-icon';
 import { CardLibraryContext } from '@/lib/cards/use-card-library';
 
 import { DiceRoller } from './dice-roller';
 import { InitiativeDrawer } from './initiative-drawer';
 import { PartyOverview } from './party-overview';
 
-export function PlayShell({
-  signedIn,
-  savedChats,
-}: {
-  signedIn: boolean;
-  savedChats: { id: string; title: string }[];
-}) {
+export function PlayShell({ signedIn }: { signedIn: boolean }) {
   const trigger = useRef<HTMLButtonElement>(null);
   const request = useRef(0);
   const [open, setOpen] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
+  const [savedChats, setSavedChats] = useState<{ id: string; title: string }[]>(
+    [],
+  );
+  const [historyLoading, setHistoryLoading] = useState(false);
   const [loadingId, setLoadingId] = useState<string | null>(null);
   const [historyError, setHistoryError] = useState(false);
   const { id, openChat } = useHomunculusChat();
-  const router = useRouter();
   const library = useContext(CardLibraryContext);
   const libraryError = library?.status === 'error';
 
-  const close = useCallback(() => {
+  const closeHistory = useCallback(() => {
     request.current += 1;
-    setOpen(false);
     setShowHistory(false);
+    setHistoryLoading(false);
     setLoadingId(null);
     setHistoryError(false);
-    trigger.current?.focus();
   }, []);
+
+  const close = useCallback(() => {
+    setOpen(false);
+    closeHistory();
+    trigger.current?.focus();
+  }, [closeHistory]);
 
   useEffect(() => {
     if (!open) return;
@@ -50,6 +52,27 @@ export function PlayShell({
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [close, open]);
+
+  async function toggleHistory() {
+    if (showHistory) {
+      closeHistory();
+      return;
+    }
+
+    const selection = ++request.current;
+    setShowHistory(true);
+    setHistoryLoading(true);
+    setHistoryError(false);
+    setSavedChats([]);
+    try {
+      const chats = await listChatHistory();
+      if (selection === request.current) setSavedChats(chats);
+    } catch {
+      if (selection === request.current) setHistoryError(true);
+    } finally {
+      if (selection === request.current) setHistoryLoading(false);
+    }
+  }
 
   async function selectChat(id: string) {
     const selection = ++request.current;
@@ -100,9 +123,10 @@ export function PlayShell({
         onClick={() => setOpen(true)}
         aria-expanded={open}
         aria-controls="homunculus-drawer"
-        className="fixed right-4 bottom-4 z-40 rounded-full bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-lg"
+        aria-label="Homunculus chat"
+        className="fixed right-4 bottom-4 z-40 rounded-full bg-background p-1 shadow-lg ring-1 ring-border"
       >
-        Homunculus chat
+        <HomunculusIcon size={44} className="rounded-full" />
       </button>
       <aside
         id="homunculus-drawer"
@@ -113,16 +137,16 @@ export function PlayShell({
         {open && (
           <div className="flex h-full flex-col overflow-hidden">
             <div className="flex shrink-0 items-center gap-3 border-b px-4 py-3">
-              <h2 className="mr-auto font-semibold">Homunculus chat</h2>
+              <h2 className="mr-auto">
+                <HomunculusIcon size={32} className="rounded-full" />
+                <span className="sr-only">Homunculus chat</span>
+              </h2>
               {signedIn && (
                 <button
                   type="button"
                   aria-expanded={showHistory}
                   aria-controls="homunculus-chat-history"
-                  onClick={() => {
-                    if (!showHistory) router.refresh();
-                    setShowHistory(!showHistory);
-                  }}
+                  onClick={() => void toggleHistory()}
                   className="rounded-md border px-3 py-1.5 text-sm"
                 >
                   History
@@ -143,7 +167,11 @@ export function PlayShell({
                 aria-label="Chat history"
                 className="max-h-[35dvh] shrink-0 overflow-auto border-b px-4 py-3"
               >
-                {savedChats.length ? (
+                {historyLoading ? (
+                  <output className="text-sm text-muted-foreground">
+                    Loading chat history…
+                  </output>
+                ) : savedChats.length ? (
                   <ul className="space-y-1">
                     {savedChats.map(saved => (
                       <li key={saved.id}>
@@ -159,14 +187,16 @@ export function PlayShell({
                       </li>
                     ))}
                   </ul>
-                ) : (
+                ) : !historyError ? (
                   <p className="text-sm text-muted-foreground">
                     No chat history
                   </p>
-                )}
+                ) : null}
                 {historyError && (
                   <p role="alert" className="mt-2 text-sm text-destructive">
-                    Could not load this chat.
+                    {savedChats.length
+                      ? 'Could not load this chat.'
+                      : 'Could not load chat history.'}
                   </p>
                 )}
               </section>

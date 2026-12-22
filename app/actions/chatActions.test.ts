@@ -1,11 +1,27 @@
 import { expect, it, vi } from 'vitest';
 
-import { loadChat } from './chatActions';
+import { listChatHistory, loadChat } from './chatActions';
 
-const { auth, get } = vi.hoisted(() => ({ auth: vi.fn(), get: vi.fn() }));
+const { auth, get, listByUser } = vi.hoisted(() => ({
+  auth: vi.fn(),
+  get: vi.fn(),
+  listByUser: vi.fn(),
+}));
 
 vi.mock('@/auth', () => ({ auth }));
-vi.mock('@/lib/storage', () => ({ store: { get } }));
+vi.mock('@/lib/storage', () => ({ store: { get, listByUser } }));
+
+it('lists chat titles only for the current session', async () => {
+  auth
+    .mockResolvedValueOnce(null)
+    .mockResolvedValueOnce({ user: { id: 'player' } });
+  listByUser.mockResolvedValue([{ id: 'chat', title: 'Notes', messages: [] }]);
+
+  expect(await listChatHistory()).toEqual([]);
+  expect(listByUser).not.toHaveBeenCalled();
+  expect(await listChatHistory()).toEqual([{ id: 'chat', title: 'Notes' }]);
+  expect(listByUser).toHaveBeenCalledExactlyOnceWith('chat', 'player');
+});
 
 it('returns only conversation data for the signed-in owner', async () => {
   auth.mockResolvedValue({ user: { id: 'owner' } });

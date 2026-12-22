@@ -38,6 +38,14 @@ export async function loadChat(id: string) {
   };
 }
 
+export async function listChatHistory() {
+  const userId = (await auth())?.user?.id;
+  if (!userId) return [];
+
+  const chats = await store.listByUser<Chat>('chat', userId);
+  return chats.map(({ id, title }) => ({ id, title }));
+}
+
 export async function removeChat({ id, path }: { id: string; path: string }) {
   const session = await auth();
   const userId = session?.user?.id;

@@ -39,7 +39,6 @@ vi.mock('./cards/card-view', () => ({
   CardView: ({ actions }: { actions: ReactNode }) => <div>{actions}</div>,
 }));
 vi.mock('./ui/icons', () => ({
-  IconOpenAI: () => null,
   IconUser: () => null,
 }));
 vi.mock('./ui/codeblock', () => ({

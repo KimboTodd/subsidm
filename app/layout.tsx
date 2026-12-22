@@ -13,17 +13,21 @@ import { Analytics } from '@vercel/analytics/react';
 
 export const metadata: Metadata = {
   title: {
-    default: 'Next.js AI Chatbot',
-    template: `%s - Next.js AI Chatbot`,
+    default: 'Subsidm',
+    template: '%s - Subsidm',
   },
-  description: 'An AI-powered chatbot template built with Next.js and Vercel.',
+  description:
+    'A homunculus companion for Dungeon Masters during prep and play.',
   icons: {
     icon: '/favicon.ico',
     shortcut: '/favicon-16x16.png',
     apple: '/apple-touch-icon.png',
   },
-  metadataBase: new URL('http://subsidm.kimbo.dev'),
+  metadataBase: new URL('https://subsidm.vercel.app'),
   openGraph: {
+    images: '/homunculus.png',
+  },
+  twitter: {
     images: '/homunculus.png',
   },
 };
@@ -44,9 +48,6 @@ export default async function RootLayout({ children }: RootLayoutProps) {
 
   return (
     <html lang="en" suppressHydrationWarning>
-      <head>
-        <title>Subsidm</title>
-      </head>
       <body
         className={cn(
           'font-sans antialiased',
@@ -60,6 +61,7 @@ export default async function RootLayout({ children }: RootLayoutProps) {
           defaultTheme="system"
           enableSystem
           signedIn={!!session?.user}
+          userImage={session?.user?.image}
         >
           <div className="flex min-h-screen flex-col">
             {/* @ts-ignore */}

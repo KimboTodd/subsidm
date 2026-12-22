@@ -13,14 +13,20 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 
 interface ProvidersProps extends ThemeProviderProps {
   signedIn: boolean;
+  userImage?: string | null;
 }
 
-export function Providers({ children, signedIn, ...props }: ProvidersProps) {
+export function Providers({
+  children,
+  signedIn,
+  userImage,
+  ...props
+}: ProvidersProps) {
   return (
     <NextThemesProvider {...props}>
       <TooltipProvider>
         <CardLibraryProvider signedIn={signedIn}>
-          <HomunculusChatProvider>
+          <HomunculusChatProvider userImage={userImage}>
             <BoardProvider>{children}</BoardProvider>
           </HomunculusChatProvider>
         </CardLibraryProvider>

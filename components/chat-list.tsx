@@ -7,9 +7,10 @@ import { ChatMessage } from '@/components/chat-message';
 export interface ChatList {
   messages: UIMessage[];
   chatId?: string;
+  userImage?: string | null;
 }
 
-export function ChatList({ messages, chatId }: ChatList) {
+export function ChatList({ messages, chatId, userImage }: ChatList) {
   if (!messages.length) {
     return null;
   }
@@ -20,6 +21,7 @@ export function ChatList({ messages, chatId }: ChatList) {
         <div key={index}>
           <ChatMessage
             message={message}
+            userImage={userImage}
             cardActions={
               chatId
                 ? (card, source) => (

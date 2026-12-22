@@ -2,6 +2,7 @@
 
 import { useContext } from 'react';
 
+import { IconSpinner } from '@/components/ui/icons';
 import { CardLibraryContext } from '@/lib/cards/use-card-library';
 
 import { useBoard } from './board-provider';
@@ -20,7 +21,11 @@ export function PartyOverview() {
     <section aria-label="Party overview" className="min-w-0 flex-1 space-y-4">
       <h2 className="text-lg font-semibold">Party overview</h2>
       {!board ? (
-        <output className="text-sm text-muted-foreground">
+        <output className="flex items-center gap-2 text-sm text-muted-foreground">
+          <IconSpinner
+            aria-hidden="true"
+            className="motion-reduce:animate-none"
+          />
           Loading party…
         </output>
       ) : (
