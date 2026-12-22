@@ -36,7 +36,7 @@ export class AppAccessStack extends Stack {
       : new OidcProviderNative(this, 'VercelOidc', {
           url: `https://${issuerHostPath}`,
           clientIds: [audience],
-          removalPolicy: RemovalPolicy.RETAIN,
+          removalPolicy: RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE,
         });
 
     const profileArn = this.formatArn({
@@ -93,7 +93,7 @@ export class AppAccessStack extends Stack {
         monitorType: 'DIMENSIONAL',
         monitorDimension: 'SERVICE',
       });
-      monitor.applyRemovalPolicy(RemovalPolicy.RETAIN);
+      monitor.applyRemovalPolicy(RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE);
       monitorArn = monitor.attrMonitorArn;
     }
     new CfnAnomalySubscription(this, 'DailySpendAlerts', {
