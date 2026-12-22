@@ -29,6 +29,7 @@ To use a real model, sign in, or store data on a server, copy `.env.example` to 
 | `AWS_ROLE_ARN` | IAM role for Vercel OIDC; leave unset on Node hosts using the AWS SDK credential chain |
 | `RULES_BEDROCK_KNOWLEDGE_BASE_ID`, `RULES_BEDROCK_REGION` | Both are required for Bedrock rules search in signed-in chat outside mock mode and unit tests. Otherwise, chat uses bundled keyword search. See the [rules Knowledge Base runbook](docs/runbooks/rules-knowledge-base.md). |
 | `AUTH_SECRET` | Auth.js session secret. [Generate a random secret](https://generate-secret.vercel.app/32). |
+| `AUTH_TRUST_HOST` | Set to `true` to sign in under `pnpm preview` locally. Vercel and `pnpm dev` trust the host without it. |
 | `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | Client ID and secret of the Google OAuth client used for sign-in. |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | [Upstash Redis](https://upstash.com/docs/redis/overall/getstarted) REST credentials for server storage. If the effective URL or token is missing, the server uses in-memory storage. |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Legacy Redis names still read when the corresponding `UPSTASH_REDIS_REST_*` variable is unset. |
