@@ -24,6 +24,7 @@ Status: **Done**, **Built, off** (merged, but needs manual setup before it runs 
 | Homunculus tools that look up the board and everything the DM has saved for the game. The active chat is already in the model's context. | Later |
 | Edit monster and NPC HP in the initiative drawer | Later |
 | Save the Play board to the account when signed in, so it opens on any device. Last save wins; no live sync between tabs. Signed out stays browser-only. | Proposed |
+| Move server storage (chats, saved cards) from Upstash Redis to DynamoDB behind the existing `DocumentStore` interface, provisioned in the AWS CDK app and using the same Vercel AWS role as Bedrock. Do it before campaigns add more data. Previews fall back to in-memory storage. | Proposed |
 | Replace the card-load Retry buttons with "Reload the page to try again", keeping the 3 automatic tries and the error state | Proposed |
 | Player-facing app: shared dice, initiative, inventory and health | Future |
 
@@ -32,4 +33,4 @@ Status: **Done**, **Built, off** (merged, but needs manual setup before it runs 
 - **AWS setup**, one role for both Bedrock features: follow the [Nova runbook](../docs/runbooks/bedrock-nova.md) and the [Rules Knowledge Base runbook](../docs/runbooks/rules-knowledge-base.md).
 - **Live checks after setup:** the [paid Nova qualification](../docs/runbooks/bedrock-nova.md#opt-in-50-turn-release-check) decides the cutover; the [rules live comparison](../docs/runbooks/rules-knowledge-base.md#live-comparison) decides which search ships.
 - Browser-test signed-in chat history once GitHub OAuth and Upstash keys are set.
-- **Decisions:** the two **Proposed** rows above.
+- **Decisions:** the **Proposed** rows above.
