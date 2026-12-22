@@ -34,8 +34,6 @@ export const authCallbacks = {
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [Google],
-  secret: process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET,
-  trustHost: process.env.NEXTAUTH_URL ? true : undefined,
   session: {
     strategy: 'jwt',
   },

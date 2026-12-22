@@ -29,13 +29,11 @@ To use a real model, sign in, or store data on a server, copy `.env.example` to 
 | `AWS_ROLE_ARN` | IAM role for Vercel OIDC; leave unset on Node hosts using the AWS SDK credential chain |
 | `RULES_BEDROCK_KNOWLEDGE_BASE_ID`, `RULES_BEDROCK_REGION` | Both are required for Bedrock rules search in signed-in chat outside mock mode and unit tests. Otherwise, chat uses bundled keyword search. See the [rules Knowledge Base runbook](docs/runbooks/rules-knowledge-base.md). |
 | `AUTH_SECRET` | Auth.js session secret. [Generate a random secret](https://generate-secret.vercel.app/32). |
-| `NEXTAUTH_SECRET` | Legacy fallback used when `AUTH_SECRET` is unset or empty. |
-| `NEXTAUTH_URL` | Auth.js base URL for local development only, e.g. `http://localhost:3000`. |
-| `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | Client ID and secret of the Google OAuth client used for sign-in. [Setup](docs/runbooks/google-sign-in.md). |
+| `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | Client ID and secret of the Google OAuth client used for sign-in. |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | [Upstash Redis](https://upstash.com/docs/redis/overall/getstarted) REST credentials for server storage. If the effective URL or token is missing, the server uses in-memory storage. |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Legacy Redis names still read when the corresponding `UPSTASH_REDIS_REST_*` variable is unset. |
 
-Bedrock setup, qualification and cutover: [Nova runbook](docs/runbooks/bedrock-nova.md); rules Knowledge Base: [runbook](docs/runbooks/rules-knowledge-base.md); Google sign-in: [runbook](docs/runbooks/google-sign-in.md).
+Bedrock setup, qualification and cutover: [Nova runbook](docs/runbooks/bedrock-nova.md); rules Knowledge Base: [runbook](docs/runbooks/rules-knowledge-base.md).
 
 ## Checks
 

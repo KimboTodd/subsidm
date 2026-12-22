@@ -33,6 +33,5 @@ Status: **Done**, **Built, off** (merged, but needs manual setup before it runs 
 
 - **AWS setup**, one role for both Bedrock features: follow the [Nova runbook](../docs/runbooks/bedrock-nova.md) and the [Rules Knowledge Base runbook](../docs/runbooks/rules-knowledge-base.md).
 - **Live checks after setup:** the [paid Nova qualification](../docs/runbooks/bedrock-nova.md#opt-in-50-turn-release-check) decides the cutover; the [rules live comparison](../docs/runbooks/rules-knowledge-base.md#live-comparison) decides which search ships.
-- **Google sign-in:** create the OAuth client and set the Production variables per the [runbook](../docs/runbooks/google-sign-in.md) before the switch deploys.
 - Browser-test signed-in chat history once Google OAuth and Upstash keys are set.
 - **Decisions:** the **Proposed** rows above.
