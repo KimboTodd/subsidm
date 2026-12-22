@@ -42,7 +42,7 @@ Finish these steps before merging the Google sign-in PR. Until then, nobody can 
 
 ## Local development
 
-Add `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET` to `.env.local`. The same client works locally because step 10 added the localhost redirect URI.
+Copy `.env.example` to `.env.local`, set `AUTH_SECRET` to its own random value (not the Production one), and add `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET`. The same client works locally because step 10 added the localhost redirect URI.
 
 ## Limits
 
