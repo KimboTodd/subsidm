@@ -5,6 +5,7 @@ on:
     paths: &infra-paths
       - 'infra/**'
       - 'lib/rules/**'
+      - 'lib/aws.ts'
       - 'data/srd-5.2.1/**'
       - 'package.json'
       - '.github/workflows/infra.yml'
