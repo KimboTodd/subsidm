@@ -21,14 +21,14 @@ export AWS_PROFILE="<PROFILE_NAME>"
 pnpm diff-infra
 ```
 
-4. Bootstrap once (skip if both Regions are already bootstrapped), then deploy from the PR branch:
+4. Bootstrap Ohio once (skip if us-east-2 is already bootstrapped), then deploy from the PR branch:
 
 ```sh
 pnpm bootstrap-infra
 pnpm deploy-infra
 ```
 
-   Bootstrapping uses the profile's account and the Regions of both stacks: Ohio for AppAccess and N. Virginia for the rules stack.
+   Bootstrapping prepares only us-east-2 in the profile's account; the rules runbook bootstraps us-east-1 if you deploy rules search.
 
 5. In **IAM → Roles** and **IAM → Identity providers**, verify the role from the `RoleArn` output and its Vercel provider.
 6. Confirm the daily subscription email and verify the subscription in **Billing → Cost Anomaly Detection**. It summarizes anomalies with at least $10 in total impact; it does not cap spend.

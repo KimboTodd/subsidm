@@ -30,8 +30,9 @@ for offline synth. `../.env.example` is for app runtime settings only. CDK
 deployment credentials come from the AWS CLI profile.
 
 From the repo root, `pnpm diff-infra` previews changes to
-`SubsidmAppAccess`, `pnpm bootstrap-infra` bootstraps both stack Regions,
-and `pnpm deploy-infra` deploys `SubsidmAppAccess`.
+`SubsidmAppAccess`, `pnpm bootstrap-infra` bootstraps the AppAccess Region
+(`us-east-2`); the rules runbook bootstraps `us-east-1`, and
+`pnpm deploy-infra` deploys `SubsidmAppAccess`.
 
 ## Passage boundaries
 

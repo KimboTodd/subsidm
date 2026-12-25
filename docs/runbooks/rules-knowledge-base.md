@@ -7,8 +7,14 @@ an AWS CLI profile (`AWS_PROFILE`) or the standard environment variables
 `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_SESSION_TOKEN` for
 temporary credentials.
 
-First run `pnpm bootstrap-infra` and `pnpm deploy-infra` from the repo root
-as described in the [AppAccess runbook](bedrock-nova.md#deploy-app-access).
+First deploy AppAccess as described in the
+[AppAccess runbook](bedrock-nova.md#deploy-app-access). Then, once, bootstrap
+N. Virginia before deploying the rules stack:
+
+```sh
+pnpm --dir infra exec cdk bootstrap 'aws://*/us-east-1'
+```
+
 The rules stack stays in `us-east-1` because
 [Managed Knowledge Bases](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-managed-regions.html)
 aren't available in `us-east-2`. Then deploy and ingest from the repo root:

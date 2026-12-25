@@ -5,7 +5,7 @@ OpenAI remains the Production default until cutover.
 ## Decisions
 
 - **Model:** Use Nova 2 Lite with reasoning off for chat and cards. Test Nova Micro and Nova Lite against the same release bar before changing models; do not add routing or a separate prep model for this migration.
-- **Region and profile:** Pin Bedrock to `us-east-2` and use the `us.amazon.nova-2-lite-v1:0` profile for the agreed US geographic route. The source Region does not follow the Vercel function's execution Region.
+- **Region and profile:** Pin Bedrock to `us-east-2` and use the `us.amazon.nova-2-lite-v1:0` profile for the agreed US geographic route. The source Region does not follow the Vercel function's execution Region. Everything else Subsidm deploys to AWS is also in `us-east-2`, except the optional rules Knowledge Base, which is in `us-east-1` because managed Knowledge Bases aren't offered in `us-east-2` (see [rules](rules.md)).
 - **Authentication:** Use a production-only Vercel OIDC role; keep Preview on `mock:dm` so previews need no AWS credentials.
 - **Spend:** Use Standard on-demand pricing. The [app access stack](../runbooks/bedrock-nova.md#deploy-app-access) sets a daily anomaly email because it reports spend but does not cap it.
 

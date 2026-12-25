@@ -17,7 +17,7 @@
     "format:check": "oxfmt --check",
     "test": "vitest run",
     "diff-infra": "pnpm --dir infra install --frozen-lockfile && pnpm --dir infra exec cdk diff SubsidmAppAccess",
-    "bootstrap-infra": "pnpm --dir infra install --frozen-lockfile && pnpm --dir infra exec cdk bootstrap",
+    "bootstrap-infra": "pnpm --dir infra install --frozen-lockfile && pnpm --dir infra exec cdk bootstrap 'aws://*/us-east-2'",
     "deploy-infra": "pnpm --dir infra install --frozen-lockfile && pnpm --dir infra run deploy"
   },
   "dependencies": {
