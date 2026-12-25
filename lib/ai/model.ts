@@ -4,6 +4,7 @@ import { fromNodeProviderChain } from '@aws-sdk/credential-providers';
 import { awsCredentialsProvider } from '@vercel/oidc-aws-credentials-provider';
 import { createProviderRegistry, type LanguageModel } from 'ai';
 
+import { AWS_REGION } from '../aws';
 import { createMockProvider } from './mock';
 
 export const DEFAULT_MODEL = 'openai:gpt-5-mini';
@@ -20,6 +21,7 @@ export function getChatModel(): LanguageModel {
     mock: createMockProvider(),
     ...(model.startsWith('bedrock:') && {
       bedrock: createAmazonBedrock({
+        region: AWS_REGION,
         credentialProvider: roleArn
           ? awsCredentialsProvider({ roleArn })
           : fromNodeProviderChain(),

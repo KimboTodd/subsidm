@@ -1,9 +1,15 @@
-# Managed SRD Knowledge Base
+# Subsidm infrastructure
 
-This standalone TypeScript CDK package provisions the Amazon Bedrock Managed
-Knowledge Base, its S3 connector, and a managed policy that grants
-`bedrock:Retrieve` on only this knowledge base. The app does not need this
-package installed to build or run.
+This standalone TypeScript CDK package provisions two stacks. The app does
+not need this package installed to build or run.
+
+- `SubsidmAppAccess` deploys to `us-east-2`, the pinned Nova source Region. It
+  owns the Vercel OIDC role, scoped Nova streaming permissions, and daily cost
+  anomaly alerts. See the [Nova runbook](../docs/runbooks/bedrock-nova.md).
+- `SubsidmRulesKnowledgeBase` provisions the Managed Knowledge Base and S3
+  connector, and grants the app role retrieval on this knowledge base. It
+  stays in `us-east-1` because [Managed Knowledge Bases](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-managed-regions.html)
+  aren't available in Ohio. See the [rules runbook](../docs/runbooks/rules-knowledge-base.md).
 
 ## Offline checks
 
@@ -16,12 +22,17 @@ pnpm --dir infra test
 AWS_EC2_METADATA_DISABLED=true pnpm --dir infra synth
 ```
 
-Synthesis does not look up AWS resources or require AWS credentials. The stack
-defaults to `us-east-1`; set `AWS_REGION` to override it. Use a
-[supported commercial Region](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-managed-regions.html)
-with service-managed embeddings.
+Synthesis doesn't look up AWS resources or require AWS credentials.
+[`cdk.json`](cdk.json) context holds the non-secret deploy settings,
+including the required `vercelTeamSlug` and `vercelProject`.
+These can be overridden with `-c key=value`; no ARN context values are needed
+for offline synth. `../.env.example` is for app runtime settings only. CDK
+deployment credentials come from the AWS CLI profile.
 
-For deployment, corpus ingestion, permissions and live evaluation, see the [Rules Knowledge Base runbook](../docs/runbooks/rules-knowledge-base.md).
+From the repo root, `pnpm diff-infra` previews changes to
+`SubsidmAppAccess`, `pnpm bootstrap-infra` bootstraps the AppAccess Region
+(`us-east-2`); the rules runbook bootstraps `us-east-1`, and
+`pnpm deploy-infra` deploys `SubsidmAppAccess`.
 
 ## Passage boundaries
 

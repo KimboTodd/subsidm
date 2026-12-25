@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import { App } from 'aws-cdk-lib';
 import { Match, Template } from 'aws-cdk-lib/assertions';
 
+import { AppAccessStack } from '../app-access-stack';
 import { RulesKnowledgeBaseStack } from '../rules-stack';
 
 test('synthesizes the managed KB, S3 connector and scoped runtime policy', () => {
@@ -70,4 +71,25 @@ test('synthesizes the managed KB, S3 connector and scoped runtime policy', () =>
     },
   });
   template.hasOutput('Region', { Value: 'us-east-1' });
+});
+
+test('attaches the retrieval policy to the AppAccess role in another Region', () => {
+  const app = new App();
+  const appAccess = new AppAccessStack(app, 'TestAppAccess', {
+    env: { region: 'us-east-2' },
+    vercelTeamSlug: 'example',
+    vercelProject: 'subsidm',
+    alertEmail: 'alerts@example.com',
+    useExistingVercelOidcProvider: false,
+  });
+  const rules = new RulesKnowledgeBaseStack(app, 'TestRules', {
+    env: { region: 'us-east-1' },
+    appRole: appAccess.appRole,
+  });
+
+  const roles = Template.fromStack(appAccess).findResources('AWS::IAM::Role');
+  const [role] = Object.values(roles);
+  Template.fromStack(rules).hasResourceProperties('AWS::IAM::ManagedPolicy', {
+    Roles: [role.Properties.RoleName],
+  });
 });

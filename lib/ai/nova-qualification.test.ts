@@ -47,10 +47,9 @@ it('defines eight turns per card kind and ten text-only turns with unique IDs', 
   });
 });
 
-it('skips by default even when a Bedrock model and Region are configured', async () => {
+it('skips by default even when a Bedrock model is configured', async () => {
   vi.stubEnv('RUN_BEDROCK_LIVE_CHECK', undefined);
   vi.stubEnv('AI_MODEL', 'bedrock:us.amazon.nova-2-lite-v1:0');
-  vi.stubEnv('AWS_REGION', 'us-east-1');
   const fetch = vi.fn();
   vi.stubGlobal('fetch', fetch);
 
@@ -60,13 +59,12 @@ it('skips by default even when a Bedrock model and Region are configured', async
   expect(getChatModel).not.toHaveBeenCalled();
 });
 
-it('requires an explicit Bedrock model and Region after opt-in', async () => {
+it('requires an explicit Bedrock model after opt-in', async () => {
   vi.stubEnv('RUN_BEDROCK_LIVE_CHECK', '1');
   vi.stubEnv('AI_MODEL', 'mock:dm');
-  vi.stubEnv('AWS_REGION', undefined);
 
   await expect(runNovaQualification()).rejects.toThrow(
-    'Set AI_MODEL to an explicit bedrock:<profile-id> and set AWS_REGION.',
+    'Set AI_MODEL to an explicit bedrock:<profile-id>.',
   );
   expect(credentials).not.toHaveBeenCalled();
 });
@@ -74,7 +72,7 @@ it('requires an explicit Bedrock model and Region after opt-in', async () => {
 function enableOfflineCheck() {
   vi.stubEnv('RUN_BEDROCK_LIVE_CHECK', '1');
   vi.stubEnv('AI_MODEL', 'bedrock:us.amazon.nova-2-lite-v1:0');
-  vi.stubEnv('AWS_REGION', 'us-east-1');
+  vi.stubEnv('AWS_REGION', undefined);
   vi.stubEnv('AWS_ROLE_ARN', undefined);
   vi.stubEnv('AWS_BEARER_TOKEN_BEDROCK', undefined);
 }
@@ -133,6 +131,7 @@ it('summarizes synthetic card and text streams and marks an incomplete turn as f
   const report = await runNovaQualification();
   expect(report).toMatchObject({
     status: 'completed',
+    region: 'us-east-2',
     summary: {
       passed: false,
       checks: {

@@ -8,6 +8,7 @@
   "packageManager": "pnpm@10.34.10",
   "scripts": {
     "synth": "cdk synth",
+    "deploy": "cdk deploy SubsidmAppAccess",
     "type-check": "tsc --noEmit",
     "test": "tsx --test test/*.test.ts",
     "export:corpus": "tsx export-corpus.ts"

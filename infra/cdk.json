@@ -1,3 +1,9 @@
 {
-  "app": "pnpm exec tsx app.ts"
+  "app": "pnpm exec tsx app.ts",
+  "context": {
+    "vercelTeamSlug": "kimtoddsemailgmailcoms-projects",
+    "vercelProject": "subsidm",
+    "alertEmail": "kimtoddsemail@gmail.com",
+    "useExistingVercelOidcProvider": false
+  }
 }

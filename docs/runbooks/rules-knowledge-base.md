@@ -5,15 +5,23 @@
 Use AWS CLI v2 with the Managed Knowledge Base API, `jq`, and credentials from
 an AWS CLI profile (`AWS_PROFILE`) or the standard environment variables
 `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_SESSION_TOKEN` for
-temporary credentials. Run from the repo root after installing the package:
+temporary credentials.
+
+First deploy AppAccess as described in the
+[AppAccess runbook](bedrock-nova.md#deploy-app-access). Then, once, bootstrap
+N. Virginia before deploying the rules stack:
 
 ```sh
-export AWS_REGION=us-east-1
-export AWS_DEFAULT_REGION="$AWS_REGION"
+pnpm --dir infra exec cdk bootstrap 'aws://*/us-east-1'
+```
+
+The rules stack stays in `us-east-1` because
+[Managed Knowledge Bases](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-managed-regions.html)
+aren't available in `us-east-2`. Then deploy and ingest from the repo root:
+
+```sh
 export AWS_PAGER=""
-account=$(aws sts get-caller-identity --query Account --output text)
-pnpm --dir infra exec cdk bootstrap "aws://$account/$AWS_REGION"
-pnpm --dir infra exec cdk deploy SubsidmRulesKnowledgeBase \
+pnpm --dir infra exec cdk deploy SubsidmRulesKnowledgeBase --exclusively \
   --outputs-file cdk.out/rules-outputs.json
 
 outputs=infra/cdk.out/rules-outputs.json
@@ -48,9 +56,11 @@ aws bedrock-agent-runtime retrieve --region "$region" \
 ```
 
 Expect `rules-glossary/rules-definitions/prone-condition` among the results.
-For production lookups, attach the output `AppRetrievePolicyArn` to the same
-Vercel OIDC role used by Nova, set as `AWS_ROLE_ARN` in the app. Local app runs
-without that setting and live eval runs use the AWS SDK default credentials chain.
+For production lookups, set `RULES_BEDROCK_KNOWLEDGE_BASE_ID` from the
+`KnowledgeBaseId` output. The stack attaches the retrieval policy to the same
+Vercel OIDC role used by Nova.
+Local runs without `AWS_ROLE_ARN` and live eval runs use the AWS SDK default
+credentials chain.
 Re-export into a fresh directory, sync, and start a new ingestion job
 when the bundled SRD changes. The sync command targets only the dedicated
 corpus bucket and removes objects absent from the new export.
@@ -68,15 +78,13 @@ corpus bucket and removes objects absent from the new export.
   `AWS::IAM::ManagedPolicy`, `AWS::Bedrock::KnowledgeBase`, and
   `AWS::Bedrock::DataSource`, as applicable to this configuration. In
   particular, the execution role needs `iam:PassRole` for the KB service role
-  to `bedrock.amazonaws.com`.
+  to `bedrock.amazonaws.com` and `iam:AttachRolePolicy` for the app role.
 - **Upload and sync:** The operator needs `s3:ListBucket` on the output corpus
   bucket, `s3:PutObject` and `s3:DeleteObject` on objects in that bucket, and
   `bedrock:StartIngestionJob` and `bedrock:GetIngestionJob` on the output KB.
 - **Verify and run the app:** The caller needs `bedrock:Retrieve` on the
   output KB ARN. The KB service role itself needs only `s3:ListBucket` and
-  `s3:GetObject` for the corpus bucket. The identity attaching
-  `AppRetrievePolicyArn` to an app role needs `iam:AttachRolePolicy` on that
-  role.
+  `s3:GetObject` for the corpus bucket.
 
 ## Live comparison
 
@@ -84,9 +92,8 @@ After [deploying and ingesting the corpus](#deploy-and-ingest), run the live com
 
 ```sh
 RULES_BEDROCK_KNOWLEDGE_BASE_ID=YOUR_KNOWLEDGE_BASE_ID \
-RULES_BEDROCK_REGION=us-east-1 \
 RULES_BEDROCK_LIVE_EVAL=1 \
 RULES_EVAL_VERBOSE=1 pnpm test lib/rules/bedrock.live.test.ts
 ```
 
-Replace the ID and Region with stack outputs. The eval uses the AWS SDK credential chain and skips without credentials. It reports MiniSearch, Managed KB and reciprocal-rank fusion on held-out and golden queries, with mean lookup times; verbose mode prints misses. Use a principal with `bedrock:Retrieve` permission.
+Replace the ID with the `KnowledgeBaseId` stack output. The eval uses the AWS SDK credential chain and skips without credentials. It reports MiniSearch, Managed KB and reciprocal-rank fusion on held-out and golden queries, with mean lookup times; verbose mode prints misses. Use a principal with `bedrock:Retrieve` permission.
